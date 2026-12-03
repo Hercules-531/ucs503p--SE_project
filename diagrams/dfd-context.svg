@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="645" viewBox="0 0 1200 645" role="img" aria-labelledby="title description">
+  <title id="title">BharatOS context data flow diagram</title>
+  <desc id="description">Four external actors exchange civic data, access requests and operations information with BharatOS.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#334155"/></marker></defs>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #15243a; }
+    .title { font-size: 27px; font-weight: bold; }
+    .note { font-size: 15px; fill: #334155; }
+    .node { font-size: 17px; font-weight: bold; }
+    .label { font-size: 15px; }
+    .entity { fill: #f8fafc; stroke: #475569; stroke-width: 1.5; }
+    .process { fill: #eaf2fb; stroke: #295781; stroke-width: 2; }
+    .store { fill: #f6faf5; }
+    .rule { fill: none; stroke: #64748b; stroke-width: 1.2; }
+    .flow { stroke: #334155; stroke-width: 1.4; marker-end: url(#arrow); }
+  </style>
+  <rect width="1200" height="645" fill="#ffffff"/>
+  <text x="30" y="43" class="title">BharatOS data flow · Context diagram</text>
+  <text x="30" y="70" class="note">External information exchanged with the application.</text>
+  <rect class="process" x="710" y="101" width="449" height="476" rx="24"/>
+  <text x="934" y="322" class="node" text-anchor="middle">0   BharatOS</text>
+  <text x="934" y="352" class="note" text-anchor="middle">Public portal and developer data platform</text>
+  <rect class="entity" x="29" y="144" width="209" height="66"/><text x="133.5" y="183" class="node" text-anchor="middle">E1  Citizen</text>
+  <line class="flow" x1="240" x2="708" y1="168" y2="168"/><text x="474" y="162" class="label" text-anchor="middle">Filters, scheme identifiers and PIN</text>
+  <line class="flow" x1="708" x2="240" y1="198" y2="198"/><text x="474" y="192" class="label" text-anchor="middle">Schemes, comparisons, offices and sources</text>
+  <rect class="entity" x="29" y="257" width="209" height="66"/><text x="133.5" y="296" class="node" text-anchor="middle">E2  Developer</text>
+  <line class="flow" x1="240" x2="708" y1="281" y2="281"/><text x="474" y="275" class="label" text-anchor="middle">Credentials, key actions and data requests</text>
+  <line class="flow" x1="708" x2="240" y1="311" y2="311"/><text x="474" y="305" class="label" text-anchor="middle">Session and key results, data, errors and usage</text>
+  <rect class="entity" x="29" y="370" width="209" height="66"/><text x="133.5" y="409" class="node" text-anchor="middle">E3  Administrator</text>
+  <line class="flow" x1="240" x2="708" y1="394" y2="394"/><text x="474" y="388" class="label" text-anchor="middle">Admin token and monitoring requests</text>
+  <line class="flow" x1="708" x2="240" y1="424" y2="424"/><text x="474" y="418" class="label" text-anchor="middle">Freshness, import runs, usage and source checks</text>
+  <rect class="entity" x="29" y="483" width="209" height="66"/><text x="133.5" y="522" class="node" text-anchor="middle">E4  Official source</text>
+  <line class="flow" x1="240" x2="708" y1="507" y2="507"/><text x="474" y="501" class="label" text-anchor="middle">Published snapshots and source-page status</text>
+  <line class="flow" x1="708" x2="240" y1="537" y2="537"/><text x="474" y="531" class="label" text-anchor="middle">Source-page HEAD checks</text>
+  <text x="30" y="616" class="note">Published snapshots can be acquired and verified by an operator before import.</text>
+</svg>
