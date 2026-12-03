@@ -5,34 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="BharatOS student prototype for discovering public schemes and exploring civic-data APIs.">
   <title>{% block title %}BharatOS{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='styles.css').path }}">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css').path }}?v=5">
+  {% block page_assets %}{% endblock %}
   <script defer src="{{ url_for('static', path='app.js').path }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', path='demo.css').path }}">
 </head>
-<body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="prototype-banner" role="note">
-    <span class="status-dot" aria-hidden="true"></span>
-    Student project prototype — not an official Government of India service
+<body{% block body_attributes %}{% endblock %}>
+  <a class="skip-link" href="#{% block skip_target %}main-content{% endblock %}">Skip to content</a>
+  <div class="site-masthead">
+    <div class="prototype-banner" role="note">
+      <span class="status-dot" aria-hidden="true"></span>
+      Student project prototype — not an official Government of India service
+    </div>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="BharatOS home">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <strong>BharatOS</strong>
+      </a>
+      <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav id="main-nav" class="main-nav" aria-label="Primary navigation">
+        <a href="/{% if active_page == 'explore' %}#scheme-filters{% endif %}" {% if active_page == 'explore' %}aria-current="page"{% endif %}>Explore schemes</a>
+        <a href="/locations" {% if active_page == 'locations' %}aria-current="page"{% endif %}>PIN lookup</a>
+        <a href="/developers" {% if active_page == 'developers' %}aria-current="page"{% endif %}>Developers</a>
+        <a href="/docs" {% if active_page == 'docs' %}aria-current="page"{% endif %}>API docs</a>
+        <a href="/demo" {% if active_page == 'demo' %}aria-current="page"{% endif %}>Demo</a>
+        <a href="/admin" {% if active_page == 'admin' %}aria-current="page"{% endif %}>Admin view</a>
+      </nav>
+    </header>
   </div>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="BharatOS home">
-      <span class="brand-mark" aria-hidden="true">B</span>
-      <strong>BharatOS</strong>
-    </a>
-    <button class="mobile-menu" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
-    <nav id="main-nav" class="main-nav" aria-label="Primary navigation">
-      <a href="/" {% if active_page == 'explore' %}aria-current="page"{% endif %}>Explore schemes</a>
-      <a href="/locations" {% if active_page == 'locations' %}aria-current="page"{% endif %}>PIN lookup</a>
-      <a href="/developers" {% if active_page == 'developers' %}aria-current="page"{% endif %}>Developers</a>
-      <a href="/docs" {% if active_page == 'docs' %}aria-current="page"{% endif %}>API docs</a>
-      <a href="/demo" {% if active_page == 'demo' %}aria-current="page"{% endif %}>Demo</a>
-      <a href="/admin" {% if active_page == 'admin' %}aria-current="page"{% endif %}>Admin view</a>
-    </nav>
-  </header>
   <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="site-footer">
-    <p><strong>BharatOS</strong> · Software Engineering Lab prototype</p>
+    <p><span class="konark-mark" aria-hidden="true"></span> <span><strong>BharatOS</strong> · Software Engineering Lab prototype</span></p>
     <p>Eligibility is indicative. Always verify details on the linked official source.</p>
   </footer>
 </body>

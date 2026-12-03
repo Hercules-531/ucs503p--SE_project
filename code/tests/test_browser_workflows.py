@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import socket
 from datetime import UTC, datetime
 from threading import Thread
@@ -85,6 +86,110 @@ def test_developer_registers_runs_playground_and_revokes_key(developer_portal):
             browser.close()
 
 
+@pytest.mark.parametrize("width,height", [(1440, 900), (390, 844)], ids=["desktop", "mobile"])
+def test_heritage_arch_and_camera_move_with_scroll(developer_portal, width, height):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.goto(developer_portal, wait_until="domcontentloaded")
+            stage = page.locator(".heritage-stage")
+            portal = page.locator(".heritage-portal")
+            reveal = page.locator(".heritage-opening")
+            photo = page.locator(".heritage-image")
+            sheet = page.locator(".catalogue-sheet")
+            vine = page.locator(".hero-vine-left")
+            right_vine = page.locator(".hero-vine-right")
+            hero_paper = page.locator(".hero-paper")
+            cream_paper = page.locator(".catalogue-paper-drift")
+            expect(stage).to_have_css("position", "sticky")
+            assert stage.bounding_box()["height"] == height
+            portal_bounds = portal.bounding_box()
+            assert portal_bounds["width"] <= width * 0.56
+            photo_frame = photo.bounding_box()
+            cream_start = cream_paper.evaluate("(el) => getComputedStyle(el).transform")
+            expect(photo).to_have_attribute("src", "/static/images/modhera-hero-small.webp")
+            expect(photo).to_have_js_property(
+                "currentSrc", f"{developer_portal}/static/images/modhera-hero.webp"
+            )
+            expect(reveal).to_have_css("mask-image", re.compile(r"heritage-arch\.svg"))
+            expect(reveal).to_have_css("mask-size", re.compile(r"^[\d.]+px [\d.]+px$"))
+            closed_mask = reveal.evaluate("(el) => getComputedStyle(el).maskSize")
+            distance = stage.evaluate(
+                "(stage) => stage.parentElement.offsetHeight - 2 * stage.offsetHeight"
+            )
+            scroll = "(top) => scrollTo({top, behavior: 'instant'})"
+            page.evaluate(scroll, distance * 0.25)
+            expect(reveal).not_to_have_css("mask-size", closed_mask)
+            expect(vine).not_to_have_css("transform", "none")
+            expect(hero_paper).not_to_have_css("transform", "none")
+            assert abs(stage.bounding_box()["y"]) < 2
+            first_push = photo.bounding_box()
+            assert first_push["width"] > photo_frame["width"]
+            assert portal.bounding_box()["width"] > portal_bounds["width"]
+            arch_box = portal.bounding_box()
+            left_box = vine.bounding_box()
+            assert left_box["x"] + left_box["width"] < arch_box["x"]
+            assert right_vine.bounding_box()["x"] > arch_box["x"] + arch_box["width"]
+            for side, direction in [("left", 1), ("right", -1)]:
+                wheel = page.locator(f".heritage-wheel-{side}")
+                rotation = wheel.evaluate(
+                    "(el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).b"
+                )
+                assert rotation * direction > 0
+            expect(page.locator(".heritage-rangoli-left")).not_to_have_css("transform", "none")
+
+            page.evaluate(scroll, distance * 0.69)
+            expect(photo).to_have_css("filter", re.compile(r"blur\([1-9]\d*(?:\.\d+)?px\)"))
+            partial_mask = reveal.evaluate("(el) => getComputedStyle(el).maskSize")
+            page.evaluate(scroll, distance * 0.85)
+            expect(reveal).not_to_have_css("mask-size", partial_mask)
+            expect(reveal).to_have_css("opacity", "1")
+            expect(photo).to_have_css("opacity", "1")
+            assert portal.bounding_box()["width"] > width * 1.2
+            assert portal.bounding_box()["y"] < 0
+            pushed = photo.bounding_box()
+            assert pushed["width"] > first_push["width"]
+            assert pushed["width"] > photo_frame["width"] * 1.23
+            assert pushed["y"] < photo_frame["y"]
+
+            page.evaluate(scroll, distance + height / 2)
+            expect(photo).to_have_css("filter", re.compile(r"blur\(1\d(?:\.\d+)?px\)"))
+            expect(cream_paper).not_to_have_css("transform", cream_start)
+            expect(page.get_by_role("button", name="Show matches")).to_have_css(
+                "backdrop-filter", re.compile(r"blur\(8px\)")
+            )
+            assert abs(stage.bounding_box()["y"]) < 2
+            assert abs(sheet.bounding_box()["y"] - height / 2) < 2
+            assert page.evaluate(
+                "() => document.elementFromPoint(innerWidth / 2, innerHeight * .75)"
+                ".closest('.catalogue-sheet') !== null"
+            )
+
+            page.evaluate(scroll, distance + height + 220)
+            assert stage.bounding_box()["y"] < -210
+
+            page.evaluate(scroll, 0)
+            expect(reveal).to_have_css("mask-size", closed_mask)
+            expect(photo).to_have_css("filter", re.compile(r"^(none|blur\(0px\))$"))
+            assert portal.bounding_box() == portal_bounds
+            assert photo.bounding_box() == photo_frame
+
+            page.get_by_role("link", name="Scroll to explore").click()
+            assert page.url.endswith("#scheme-filters")
+            expect(page.get_by_role("heading", name="Find a scheme")).to_be_in_viewport()
+            expect(page.get_by_role("textbox", name="Search schemes")).to_be_in_viewport()
+            expect(page.locator("#scheme-filters")).to_be_focused()
+            expect(page.locator(".scheme-card").first).to_have_css(
+                "background-color", "rgb(247, 240, 223)"
+            )
+            expect(page.locator(".scheme-card").first.locator(".freshness")).to_have_text(
+                re.compile(r"Review needed|Recently checked")
+            )
+        finally:
+            browser.close()
+
+
 def test_mobile_scheme_discovery_with_reduced_motion(developer_portal):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -94,6 +199,12 @@ def test_mobile_scheme_discovery_with_reduced_motion(developer_portal):
             hero = page.get_by_role("heading", name="Public schemes. One place to look.")
             expect(hero).to_be_visible()
             expect(hero).to_have_css("animation-name", "none")
+            expect(page.locator(".heritage-stage")).to_have_css("position", "relative")
+            expect(page.locator(".heritage-portal")).to_have_css("transform", "none")
+            expect(page.locator(".heritage-image")).to_have_css("transform", "none")
+            expect(page.locator(".heritage-image")).to_have_css("filter", "none")
+            expect(page.locator(".hero-vine-left")).to_have_css("transform", "none")
+            expect(page.locator(".heritage-wheel-left")).to_have_css("transform", "none")
             assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
 
             menu = page.get_by_role("button", name="Menu")
@@ -109,6 +220,39 @@ def test_mobile_scheme_discovery_with_reduced_motion(developer_portal):
             assert page.url.endswith("#scheme-results")
             expect(page.get_by_role("heading", name="Scheme catalogue")).to_be_in_viewport()
             expect(page.get_by_role("link", name="Clear filters")).to_be_visible()
+        finally:
+            browser.close()
+
+
+def test_scheme_cards_share_a_local_holo_foil(developer_portal):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
+        )
+        try:
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(f"{developer_portal}/#scheme-results", wait_until="domcontentloaded")
+            if not page.evaluate("Boolean(document.createElement('canvas').getContext('webgl2'))"):
+                pytest.skip("Chromium does not provide WebGL 2 in this environment")
+            cards = page.locator(".scheme-card")
+            canvas = page.locator(".scheme-card-foil")
+            expect(canvas).to_have_count(0)
+            with page.expect_response("**/static/vendor/holospot/engine.js") as bundle:
+                cards.nth(0).hover()
+            assert bundle.value.ok
+            expect(cards.nth(0).locator("canvas.scheme-card-foil")).to_be_visible()
+            first_canvas = canvas.element_handle()
+            cards.nth(1).hover()
+            expect(cards.nth(1).locator("canvas.scheme-card-foil")).to_be_visible()
+            assert first_canvas.evaluate(
+                "(canvas) => canvas === document.querySelector('.scheme-card-foil')"
+            )
+            page.mouse.move(4, 4)
+            expect(canvas).to_have_count(0)
+            details = cards.nth(0).get_by_role("link", name="View details")
+            detail_path = details.get_attribute("href")
+            details.click()
+            expect(page).to_have_url(f"{developer_portal}{detail_path}")
         finally:
             browser.close()
 

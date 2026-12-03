@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import re
 import ssl
 import subprocess
 from pathlib import Path
@@ -138,9 +139,10 @@ def test_compose_https_with_restricted_database_role(compose_project, tmp_path, 
 
     portal = client.get("/developers")
     assert portal.status_code == 200
-    assert 'href="/static/styles.css"' in portal.text
+    stylesheet = re.search(r'href="(/static/styles\.css(?:\?[^\"]*)?)"', portal.text)
+    assert stylesheet is not None
     assert 'src="/static/app.js"' in portal.text
-    assert client.get("/static/styles.css").headers["content-type"].startswith("text/css")
+    assert client.get(stylesheet[1]).headers["content-type"].startswith("text/css")
     assert client.get("/static/app.js").status_code == 200
 
     account = {"email": "compose-test@example.org", "password": token_hex(24)}

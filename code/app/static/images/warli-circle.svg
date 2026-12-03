@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <g id="dancer" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="-139" r="5.3" fill="#fff" stroke="none"/>
+      <path d="M-8 -128H8L0 -115ZM0 -115L8 -101H-8Z" fill="#fff"/>
+      <path d="M-7 -126L-22 -116 -31.6 -118.1M7 -126L22 -116 31.6 -118.1M-4 -102L-9 -91 -15 -87M4 -102L11 -91 16 -91" fill="none"/>
+    </g>
+  </defs>
+  <g transform="translate(180 180)" fill="none" stroke="#fff">
+    <circle r="164" stroke-width="1.5" stroke-dasharray="1 7" stroke-linecap="round"/>
+    <circle r="154" stroke-width="1"/>
+    <use href="#dancer"/><use href="#dancer" transform="rotate(30)"/>
+    <use href="#dancer" transform="rotate(60)"/><use href="#dancer" transform="rotate(90)"/>
+    <use href="#dancer" transform="rotate(120)"/><use href="#dancer" transform="rotate(150)"/>
+    <use href="#dancer" transform="rotate(180)"/><use href="#dancer" transform="rotate(210)"/>
+    <use href="#dancer" transform="rotate(240)"/><use href="#dancer" transform="rotate(270)"/>
+    <use href="#dancer" transform="rotate(300)"/><use href="#dancer" transform="rotate(330)"/>
+    <circle r="72" stroke-width="1.2" stroke-dasharray="1 5"/>
+    <path d="M0 -56L12 -21 48 -28 24 0 48 28 12 21 0 56 -12 21 -48 28 -24 0 -48 -28 -12 -21Z" stroke-width="1.7"/>
+    <circle r="12" stroke-width="2"/>
+    <circle r="4" fill="#fff" stroke="none"/>
+  </g>
+</svg>

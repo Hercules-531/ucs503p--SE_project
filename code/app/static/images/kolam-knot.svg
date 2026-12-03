@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360">
+  <defs>
+    <path id="thread" d="M0 -156C-23 -156 -23 -118 0 -118S44 -89 21 -74 4 -52 16 -40
+      70 -5 83 -28 51 -70 68 -89 119 -83 122 -57 146 -28 147 -7
+      125 18 107 5 83 -20 63 -9 55 26 73 41 114 55 108 80 65 111 52 93
+      27 55 0 68 -23 118 0 118 23 156 0 156"/>
+    <g id="dots" fill="#fff" stroke="none">
+      <circle cx="0" cy="-135" r="3"/><circle cx="0" cy="-91" r="3"/>
+      <circle cx="44" cy="-91" r="3"/><circle cx="44" cy="-47" r="3"/>
+      <circle cx="88" cy="-47" r="3"/><circle cx="132" cy="-3" r="3"/>
+    </g>
+  </defs>
+  <g transform="translate(180 180)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round">
+    <use href="#thread"/><use href="#thread" transform="rotate(90)"/>
+    <use href="#thread" transform="rotate(180)"/><use href="#thread" transform="rotate(270)"/>
+    <use href="#dots"/><use href="#dots" transform="rotate(90)"/>
+    <use href="#dots" transform="rotate(180)"/><use href="#dots" transform="rotate(270)"/>
+    <path d="M0 -31Q31 -31 31 0T0 31 -31 0 0 -31ZM0 -14L14 0 0 14 -14 0Z"/>
+  </g>
+</svg>

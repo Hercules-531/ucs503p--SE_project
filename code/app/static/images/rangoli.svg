@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <path id="petal" d="M0 0C-14-19-43-32-28-63C-21-77-7-87 0-111C7-87 21-77 28-63C43-32 14-19 0 0Z"/>
+    <path id="loop" d="M0-66C-20-68-42-101-64-88C-83-77-69-47-46-46C-25-45-34-27-60-22C-80-18-94-25-107-14C-116-6-116 6-107 14C-94 25-80 18-60 22C-34 27-25 45-46 46C-69 47-83 77-64 88C-42 101-20 68 0 66"/>
+  </defs>
+  <g transform="translate(120 120)" fill="none" stroke="#fff" stroke-width="1.15">
+    <use href="#loop"/>
+    <use href="#loop" transform="rotate(90)"/>
+    <use href="#loop" transform="rotate(180)"/>
+    <use href="#loop" transform="rotate(270)"/>
+    <g opacity=".8">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(45)"/>
+      <use href="#petal" transform="rotate(90)"/>
+      <use href="#petal" transform="rotate(135)"/>
+      <use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(225)"/>
+      <use href="#petal" transform="rotate(270)"/>
+      <use href="#petal" transform="rotate(315)"/>
+    </g>
+    <circle r="38"/>
+    <circle r="32" stroke-dasharray="1 3.18"/>
+    <circle r="112" stroke-dasharray="1 5.4"/>
+    <path d="M0-13L13 0 0 13-13 0Z"/>
+  </g>
+</svg>

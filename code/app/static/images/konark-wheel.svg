@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <g id="wide-spoke">
+      <path d="M-7-29C-9-61-15-95-22-151Q0-160 22-151C15-95 9-61 7-29Z"/>
+      <path d="M-10-58Q-14-99-18-147M10-58Q14-99 18-147"/>
+      <circle cy="-108" r="12"/>
+      <path d="M0-118Q4-113 0-108Q5-112 10-108Q5-104 0-108Q4-103 0-98Q-4-103 0-108Q-5-104-10-108Q-5-112 0-108Q-4-113 0-118Z"/>
+      <path d="M0-140L5-133 0-126-5-133ZM0-89L4-84 0-79-4-84ZM0-69L3-65 0-61-3-65Z"/>
+      <circle cy="-148" r="2.5"/>
+    </g>
+    <g id="small-spoke">
+      <path d="M-2.5-31-7-156H7L2.5-31Z"/>
+      <path d="M0-43V-147M-4-124L4-132M-3-98L3-105M-3-72L3-79"/>
+      <circle cy="-155" r="2"/>
+    </g>
+  </defs>
+  <g transform="translate(200 200)" fill="none" stroke="#fff" stroke-width="1.5">
+    <circle r="195"/>
+    <circle r="189"/>
+    <circle r="183" stroke-width="2.9" stroke-linecap="round" stroke-dasharray=".1 5.89"/>
+    <circle r="177"/>
+    <circle r="170"/>
+    <circle r="165" stroke-width="1.1" stroke-dasharray="2.7 2.7"/>
+    <circle r="159"/>
+    <use href="#wide-spoke"/>
+    <use href="#wide-spoke" transform="rotate(45)"/>
+    <use href="#wide-spoke" transform="rotate(90)"/>
+    <use href="#wide-spoke" transform="rotate(135)"/>
+    <use href="#wide-spoke" transform="rotate(180)"/>
+    <use href="#wide-spoke" transform="rotate(225)"/>
+    <use href="#wide-spoke" transform="rotate(270)"/>
+    <use href="#wide-spoke" transform="rotate(315)"/>
+    <use href="#small-spoke" transform="rotate(22.5)"/>
+    <use href="#small-spoke" transform="rotate(67.5)"/>
+    <use href="#small-spoke" transform="rotate(112.5)"/>
+    <use href="#small-spoke" transform="rotate(157.5)"/>
+    <use href="#small-spoke" transform="rotate(202.5)"/>
+    <use href="#small-spoke" transform="rotate(247.5)"/>
+    <use href="#small-spoke" transform="rotate(292.5)"/>
+    <use href="#small-spoke" transform="rotate(337.5)"/>
+    <circle r="32"/>
+    <circle r="27" stroke-width="2.5" stroke-dasharray="1.4 3"/>
+    <circle r="22"/>
+    <path d="M0-19Q7-11 0 0Q11-7 19 0Q11 7 0 0Q7 11 0 19Q-7 11 0 0Q-11 7-19 0Q-11-7 0 0Q-7-11 0-19Z"/>
+    <circle r="4"/>
+  </g>
+</svg>
