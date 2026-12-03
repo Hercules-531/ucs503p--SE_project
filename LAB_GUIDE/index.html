@@ -1477,7 +1477,7 @@
 <li><strong>Scheme details:</strong> explains the broad purpose, possible relevance, responsible ministry, source and verification date.</li>
 <li><strong>Developer console:</strong> uses a fixed demo key in in-memory mode. In database mode, developers register, sign in, create, rotate and revoke personal keys, view usage and call the API playground.</li>
 <li><strong>API documentation:</strong> <code>/docs</code> explains the contract; <code>/reference</code> and <code>/openapi.json</code> provide the generated API reference and schema.</li>
-<li><strong>Admin view:</strong> with a configured administrator token and database, displays recorded runs, quality indicators, usage totals, optional cache metrics and explicitly requested source-page checks. These checks do not prove dataset availability or current eligibility.</li>
+<li><strong>Operations API:</strong> with a configured administrator token and database, displays recorded runs, quality indicators, usage totals, optional cache metrics and explicitly requested source-page checks. These checks do not prove dataset availability or current eligibility.</li>
 <li><strong>PIN lookup:</strong> allows anonymous searches over loaded location records, displays all offices in a record and highlights third-party or stale provenance. PINs may still appear in the browser URL/history; server access logs redact the query.</li>
 </ol>
 <h2 id="part-2-actors-and-use-cases">Part 2: Actors and use cases</h2>
@@ -1588,7 +1588,7 @@ the import to verify recovery.</p>
 <li>Database-backed filters use stored scheme metadata indexes for category, state and audience. Free-text substring search currently uses SQL <code>LIKE</code>; it is not yet a full-text search engine and individual searches are not saved by the index.</li>
 <li>Database mode provides developer accounts, hashed keys, rotation/revocation, expiring sessions and request logs. The fixed demo key works only without a configured database.</li>
 <li>Configured Redis provides scheme-catalogue caching and fixed-window request limits. PIN lookups query the database directly. Without Redis, these features are disabled.</li>
-<li>The protected administrator view shows recorded runs, freshness and quality indicators, cache counters, alerts and manually triggered HEAD checks of fixed official pages.</li>
+<li>The protected operations API returns recorded runs, freshness and quality indicators, cache counters, alerts and manually triggered HEAD checks of fixed official pages.</li>
 <li>A local Compose stack, optional localhost HTTPS, backup/restore tooling and measured prototype/service benchmarks are available. Public deployment and a developer pilot have not been completed.</li>
 </ul>
 <h3 id="target-architecture">Target architecture</h3>
@@ -1600,7 +1600,7 @@ the import to verify recovery.</p>
 <li><strong>Provenance enrichment:</strong> source, retrieval time, update time and freshness status are attached.</li>
 <li><strong>Storage:</strong> a successful batch is committed atomically to PostgreSQL.</li>
 <li><strong>Serving:</strong> the gateway validates the key and rate limit, checks Redis and queries the service on a miss.</li>
-<li><strong>Feedback:</strong> request and ingestion metrics feed developer/admin dashboards.</li>
+<li><strong>Feedback:</strong> request and ingestion metrics feed developer usage and operations reporting.</li>
 </ol>
 <h3 id="standard-api-contract">Standard API contract</h3>
 <p>Successful responses use:</p>
@@ -1716,7 +1716,7 @@ the import to verify recovery.</p>
 <li><strong>0:40–1:30 — Citizen flow:</strong> open the preset search and compare two schemes. Show their benefits, potential relevance and source dates. Use the PIN shortcut to show postcode records and provenance.</li>
 <li><strong>1:30–2:30 — Developer flow:</strong> in in-memory mode use the demo key. In database mode sign in and create a personal key. Run the prefilled scheme request and show the response envelope.</li>
 <li><strong>2:30–3:05 — Error behaviour:</strong> explain or demonstrate that a missing key returns a standard <code>401</code> error.</li>
-<li><strong>3:05–3:40 — Admin boundary:</strong> if configured, load the dashboard with the administrator token; distinguish recorded import results and optional HEAD checks from a live guarantee of dataset availability.</li>
+<li><strong>3:05–3:40 — Admin boundary:</strong> if configured, use the protected monitoring endpoint with the administrator token; distinguish recorded import results and optional HEAD checks from a live guarantee of dataset availability.</li>
 <li><strong>3:40–4:45 — UML:</strong> use the use case diagram for requirements, sequence for live requests and activity for ingestion; mention what class/component diagrams add.</li>
 <li><strong>4:45–5:00 — Roadmap:</strong> identify the current monthly PIN import, wider source coverage, production security and developer pilot as remaining work. The May 2019 archive supports historical PIN lookup.</li>
 </ol>
@@ -1790,7 +1790,7 @@ the import to verify recovery.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 15:05:25 UTC">December 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 15:54:58 UTC">December 3, 2026</span>
   </span>
 
     

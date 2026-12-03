@@ -23,7 +23,7 @@ actor Operator
 package "BharatOS application" {
   [Public Portal] as Portal
   [Developer Console] as Dev
-  [Administrator View] as Admin
+  [Protected Operations API] as Admin
   [OpenAPI Reference] as Docs
   [FastAPI routes] as Routes
   [Developer Access] as Auth
