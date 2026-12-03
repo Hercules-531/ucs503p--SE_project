@@ -1,0 +1,349 @@
+\documentclass{tietreport}
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{etoolbox}
+\usepackage{xurl}
+\hypersetup{hidelinks,hypertexnames=false}
+\graphicspath{{figures/}}
+\setlength{\LTpre}{0.8em}
+\setlength{\LTpost}{0.8em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\let\cleardoublepage\clearpage
+\raggedbottom
+\titleformat{\chapter}[display]{\raggedright\bfseries\large}%
+  {Chapter \thechapter}{0.3em}{\huge}[\vspace{0.1em}\hrule]
+\titlespacing*{\section}{0pt}{4.2ex plus .6ex minus .2ex}{1.5ex}
+
+\TitlePageHeader{UCS503P - Software Engineering Project}
+\ProjectTitle{BharatOS}
+\ProjectSubTitle{A Unified Civic Data Discovery and Developer API Platform}
+\author{%
+  \texttt{1024240135} Shivansh Singh \\
+  \texttt{1024240155} Palveen Kaur \\
+  \texttt{1024240106} Rajuss Sachdev \\
+  \texttt{1024240006} Shivam Chauhan%
+}
+\TitlePageSubText{B.E. Third Year, Computer Science and Engineering\\Academic Year 2026--27, Odd Semester}
+\AdvisorName{}
+\TitlePageFooterText{%
+  {\large Final Project Report}\\[0.25cm]
+  \textbf{Computer Science and Engineering Department}\\[0.12cm]
+  Thapar Institute of Engineering and Technology, Patiala%
+}
+\makeatletter
+\patchcmd{\maketitle}{\vspace*{0.5cm}}{%
+  \vspace*{0.2cm}\includegraphics[width=48mm]{tiet-logo-red.jpg}\par\vspace{0.45cm}%
+}{}{\PackageError{bharatos}{Unable to place the course logo}{}}
+\patchcmd{\maketitle}{\textbf{Submitted to:}}{}{}%
+  {\PackageError{bharatos}{Unable to suppress the unused advisor label}{}}
+\makeatother
+
+\newcommand{\designfigure}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=0.81\textheight,keepaspectratio]{#1}
+  \caption{#2}\label{#3}
+  \end{figure}%
+}
+
+\newcommand{\prototypefigure}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{#1}
+  \caption{#2}\label{#3}
+  \end{figure}%
+}
+
+\begin{document}
+\maketitle
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+BharatOS is a local academic application for discovering Indian government schemes and
+accessing normalized civic data. It brings scheme search, comparison and postal lookup together
+with a developer workspace for issuing API keys and making protected requests. A source register
+and record-level provenance identify the origin and age of the data. The application uses a
+Python backend, a responsive server-rendered interface, and versioned JSON endpoints.
+
+The project was assessed through requirements-linked tests, an interactive walkthrough, dated
+performance measurements and a PostgreSQL recovery drill. The system can be demonstrated using
+SQLite on localhost or run with PostgreSQL and Redis through Docker Compose. It presents dated
+source records for discovery. Current programme terms and postal coverage must be confirmed with
+the relevant official provider.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter{Introduction}
+\section{Problem and objectives}
+Government information is spread across sources with different formats, field names, update
+schedules and access methods. A citizen who wants to compare programmes must first find the
+relevant pages. A developer integrating multiple datasets must reconcile incompatible fields
+and preserve source details independently.
+
+BharatOS addresses these problems through a public discovery interface and a shared developer
+contract. Citizens can search schemes and check the evidence behind each result. Developers
+can request normalized records through consistent endpoints. Operators can trace stored data to
+its source and inspect ingestion outcomes. The project repository and walkthrough expose the
+implementation and test evidence for these objectives \cite{repository}.
+
+\section{Scope and approach}
+The application covers schemes and PIN records. A visitor can compare two schemes and view
+postal offices associated with a PIN. A developer can create an account, manage keys and inspect
+usage. Operational monitoring is available through a protected API. The public interface
+requires no citizen account. BharatOS does not adjudicate eligibility, submit applications,
+verify identities or establish current postal delivery.
+
+Development was incremental. Discovery and the common contract provided an early testable
+foundation. Durable storage, developer access, data import, monitoring and recovery were
+validated as individually testable additions. Browser and service tests then verified that the
+features work together. The current report describes the combined system.
+
+\chapter{Software Requirements Specification}
+\section{Actors and boundaries}
+The public user searches and compares data. The developer uses the API and manages personal
+keys. The administrator monitors datasets and API activity. The operator supplies approved
+snapshots and operates migrations, scheduled jobs and backups. Official providers publish
+information and may respond to source-page reachability checks. The application stores the
+published information it has imported, together with source attribution.
+
+\section{Functional requirements}
+The following requirements represent the implemented scope. Their identifiers map to the
+current SRS supplement and the cases in Chapter~\ref{ch:tests} \cite{srs,tests}.
+
+\begin{longtable}{@{}L{.12\textwidth}L{.75\textwidth}@{}}
+\caption{Functional requirements for BharatOS}\label{tab:req}\\
+\toprule ID & System behavior\\ \midrule
+\endfirsthead
+\toprule ID & System behavior\\ \midrule
+\endhead
+CS-01 & Search the scheme catalogue using text, category, state and audience filters. Allow visitors to include records with unspecified filter fields.\\
+CS-02 & Show scheme summaries, benefit and eligibility guidance, sources and available verification dates.\\
+CS-03 & Compare two distinct catalogue schemes side by side.\\
+CS-04 & Validate six-digit PIN input and show matched postal offices and provenance.\\
+CS-05 & Register and authenticate developers. Allow them to issue, rotate and revoke their own keys.\\
+CS-06 & Authenticate versioned data requests and return a consistent success or error envelope.\\
+CS-07 & Enforce per-key quotas and use a catalogue cache when Redis is configured.\\
+CS-08 & Provide a playground, OpenAPI reference and developer usage reporting.\\
+CS-09 & Validate and normalize snapshots, group duplicate office entries and preserve provenance.\\
+CS-10 & Expose freshness, ingestion runs and API activity through a protected operations API.\\
+CS-11 & Provide a demonstration walkthrough with examples from the running catalogue.\\
+CS-12 & Back up and restore the PostgreSQL application database and verify that the restored service works.\\
+\bottomrule
+\end{longtable}
+
+\section{Quality and interface requirements}
+\begin{longtable}{@{}L{.13\textwidth}L{.74\textwidth}@{}}
+\caption{Quality and interface requirements}\\
+\toprule ID & Requirement and verification\\ \midrule
+\endfirsthead
+\toprule ID & Requirement and verification\\ \midrule
+\endhead
+NFR-01 & Public search and comparison shall be available anonymously. Server access logging shall omit query values, credentials and request bodies. Route and logging tests check these boundaries.\\
+NFR-02 & The developer portal shall protect stored credentials and keep key ownership local to each account. Key lifecycle and cross-account checks exercise these controls.\\
+NFR-03 & The main pages shall support desktop and mobile widths, keyboard navigation and reduced motion. Chromium checks exercise the catalogue and demo flows.\\
+NFR-04 & Invalid input batches shall leave the stored catalogue available. Tests verify validation, repeat imports and durable recovery.\\
+NFR-05 & Versioned data routes shall expose a documented response format and accessible OpenAPI reference. Schema and browser tests check the contract.\\
+NFR-06 & Performance shall be measured at stated concurrency levels with latency and success rate reported against the tested configuration.\\
+\bottomrule
+\end{longtable}
+
+\chapter{Architecture and Design}
+\section{Application architecture}
+The application separates visitor workflows from data validation and storage.
+\begin{itemize}
+\item \textbf{Web and API.} FastAPI serves Jinja pages, protected endpoints and the OpenAPI schema.
+\item \textbf{Validation and storage.} Pydantic validates records. SQLAlchemy connects to SQLite in standalone mode or PostgreSQL in Compose. Alembic handles schema changes.
+\item \textbf{Shared services.} Optional Redis supports per-key quotas and catalogue caching.
+\end{itemize}
+
+\section{Design and data flow}
+The diagrams describe user goals, the underlying records and the movement of data.
+\begin{itemize}
+\item \textbf{Roles and records.} Citizens discover and compare schemes, and developers manage keys and request normalized data. Identity records are stored separately from the catalogue. Figures~\ref{fig:usecase} and~\ref{fig:class} show these relationships.
+\item \textbf{Requests and imports.} The API checks keys and quotas before retrieval. The importer validates snapshots before publishing and records rejected batches. See Figures \ref{fig:sequence} and \ref{fig:activity}.
+\item \textbf{Components and boundaries.} The component diagram shows service dependencies. The context DFD shows external exchanges. Level 1 traces them to processes and stores. See Figures \ref{fig:component}, \ref{fig:context} and \ref{fig:dfd} \cite{uml,dfd}.
+\end{itemize}
+
+\clearpage
+\designfigure{use-case.png}{Use case diagram}{fig:usecase}
+\designfigure{class.png}{Class diagram of the main domain concepts}{fig:class}
+\designfigure{sequence.png}{Protected developer request sequence}{fig:sequence}
+\designfigure{activity.png}{Activity diagram of the ingestion workflow}{fig:activity}
+\begin{landscape}
+\designfigure{component.png}{Application component diagram}{fig:component}
+\end{landscape}
+\begin{landscape}
+\designfigure{dfd-context.png}{Context data flow diagram}{fig:context}
+\end{landscape}
+\begin{landscape}
+\designfigure{dfd-level-1.png}{Level 1 data flow diagram}{fig:dfd}
+\end{landscape}
+
+\chapter{Implementation}
+\section{Public portal and demonstration}
+The catalogue uses text, category, state and audience filters. Visitors can read a scheme's
+benefits, potential relevance and source dates, compare a pair of schemes, and look up
+postal offices. The heritage interface uses locally served assets and provides a reduced-motion
+view. The demo page links to examples present in the catalogue, an API request and the diagrams.
+
+\section{Developer access and API contract}
+In database mode, developers register and sign in before issuing keys. The full value is
+returned at issuance. Ownership checks restrict rotation, revocation and usage queries to
+the appropriate account. Developers pass a key in \texttt{X-API-Key}. The administrative
+view uses a separate configured token. A static in-memory mode supports a local demonstration
+key. It has a narrower scope than the database-backed deployment.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}L{.58\linewidth}L{.33\linewidth}@{}}
+\toprule Endpoint & Purpose\\ \midrule
+\texttt{GET /api/v1/schemes} & List and filter schemes\\
+\texttt{GET /api/v1/schemes/\{scheme\_id\}} & Retrieve one scheme\\
+\texttt{GET /api/v1/locations/pincode/\{pincode\}} & Lookup of a stored PIN\\
+\bottomrule
+\end{tabular}
+\caption{Versioned data endpoints}
+\end{table}
+
+Successful data responses contain \texttt{data} and \texttt{meta}. Metadata contains the
+API version, source, available verification date and generation time. Errors carry a code,
+message and request identifier. The local Swagger interface reads \texttt{/openapi.json}.
+Usage reporting summarizes recorded requests by endpoint.
+
+\section{Normalization and provenance}
+An adapter reads source-specific fields and constructs a common record. The PIN importer
+groups office entries under the six-digit identifier and merges duplicate tuples. It retains
+the provider and source link on each record. The verified May 2019 Department of Posts
+archive produced 19,252 distinct PIN records in an isolated PostgreSQL import. Repeating
+the same import retained that count. The archive retains its snapshot date and is marked
+for review. The regular standalone seed contains 29 schemes and three sample PIN records.
+Other imports depend on the configured data files \cite{sources,evaluation}.
+
+\section{Operations and recovery}
+Composition with Docker exposes the application on localhost and supports optional HTTPS
+through Caddy. The protected operations API provides stored datasets, verification information,
+import runs, API usage and recorded source checks. A source check only records what occurred
+for a HEAD request. It cannot establish that a full directory remains downloadable.
+
+The database backup command publishes a dump after a successful write. Restore validates
+the archive before creating its destination database. The recovery drill checks the
+catalogue, active and revoked keys, and usage logs over HTTPS. The migrations, web service,
+scheduler and source monitor can select the recovered database together \cite{operations}.
+
+\clearpage
+\section{Prototype screenshots}
+Figures~\ref{fig:prototype-home} through~\ref{fig:prototype-api} show the tested local
+application with its seeded catalogue.
+
+\prototypefigure{prototype-home.png}{BharatOS home page and navigation}{fig:prototype-home}
+\prototypefigure{prototype-catalogue.png}{Scheme catalogue filtered to health programmes}{fig:prototype-catalogue}
+
+\clearpage
+\prototypefigure{prototype-pin.png}{PIN lookup for 147004 with office details and source information}{fig:prototype-pin}
+\prototypefigure{prototype-api.png}{API playground showing HTTP 200 and part of the JSON response}{fig:prototype-api}
+
+\chapter{Testing and Evaluation}\label{ch:tests}
+\section{Test approach}
+\begin{itemize}
+\item \textbf{Unit tests} cover filters, models, cache decisions, input parsing and backup safeguards.
+\item \textbf{Route and browser tests} exercise authorization, error responses and citizen and developer workflows.
+\item \textbf{Service and deployment tests} use isolated PostgreSQL and Redis. The Compose test restores a database and checks the protected API.
+\end{itemize}
+GitHub Actions runs the application and deployment checks \cite{tests,checks}.
+
+\section{Requirement-based test cases}
+The selected cases below use reproducible inputs or fixtures. The test matrix links to the
+full source for each case.
+
+{\small
+\begin{longtable}{@{}L{.13\textwidth}L{.34\textwidth}L{.41\textwidth}@{}}
+\caption{Functional acceptance test cases}\label{tab:cases}\\
+\toprule Case & Setup and action & Expected result\\ \midrule
+\endfirsthead
+\toprule Case & Setup and action & Expected result\\ \midrule
+\endhead
+TC-01 (CS-01) & Combine category and audience filters. Enable inclusion of unknown values. & Results respect the selected filters. Included records with missing fields are identified.\\
+TC-02 (CS-02) & Open the PM-KISAN detail page. & The page displays scheme guidance, source link and verification information.\\
+TC-03 (CS-03) & Compare Ayushman Bharat and Janani Suraksha Yojana. Submit the same scheme twice. & The pair appears in two columns with sources. A repeated selection produces a validation message.\\
+TC-04 (CS-04) & Enter seeded PIN 147004. Submit a five-digit PIN to the API using a valid key. & The valid PIN returns a stored office and source. The short PIN returns HTTP 422.\\
+TC-05 (CS-05) & Sign in, create and rotate a personal key, then revoke the replacement. & The original key fails after rotation. The replacement succeeds until revocation.\\
+TC-06 (CS-06) & Call the scheme list with a valid key, then with no key. & The valid request returns HTTP 200 with data and metadata. The missing key returns HTTP 401 with an error envelope.\\
+TC-07 (CS-07) & Repeat a cacheable request, then exercise a low per-key Redis quota in a fixture. & The repeated catalogue access can hit the cache. An over-quota request returns HTTP 429.\\
+TC-08 (CS-08) & Create a key in the browser, run the playground and inspect usage. Open the API reference locally. & The browser displays a JSON response and updated usage. The OpenAPI reference can serve its bundled assets locally.\\
+TC-09 (CS-09) & Import a CSV fixture with repeated office rows, then a malformed batch. & Duplicates combine under a PIN. A rejected batch leaves existing records available.\\
+TC-10 (CS-10) & Request administrative information with and without the configured token. & The valid token returns ingestion and API statistics. A missing token returns HTTP 401.\\
+TC-11 (CS-11) & Open the demo against the seeded dataset and follow the comparison and PIN shortcuts. & Example links open matching records and the prefilled API workflow.\\
+TC-12 (CS-12) & Restore a backup into a separate database and reconnect the services. & The catalogue and usage history remain available and active or revoked keys retain their behavior.\\
+\bottomrule
+\end{longtable}
+}
+
+\clearpage
+\section{Unit test evidence}
+Figures~\ref{fig:unit-catalogue} and~\ref{fig:unit-recovery} show selected pytest results
+from the repository checkout. The backup unit tests use test doubles for external commands.
+
+\prototypefigure{unit-catalogue.png}{Passing unit tests for catalogue filters, PIN validation and freshness}{fig:unit-catalogue}
+\prototypefigure{unit-recovery.png}{Passing unit tests for backup overwrite and restore safeguards}{fig:unit-recovery}
+
+\section{Recorded results}
+The revised local application passed 165 tests with the Chromium browser suite enabled.
+Twelve opt-in service cases were not enabled in that run. The earlier release workflow
+passed the service and Compose checks cited below. The screenshots in this report show
+the public interface in commit \texttt{487ca3b} \cite{repository,checks}.
+
+The 23 November Compose evaluation measured the scheme-list endpoint using 24 schemes and
+a separate historical postal dataset. At 500 concurrent requests, the unpaged response had
+a measured p95 of 2,328.55 ms and the 12-item page had a measured p95 of 2,044.31 ms.
+The evaluation documents the 10, 50, 100 and 500 request levels. These measurements describe
+that local configuration and dataset. The current release was checked functionally and did
+not use a repeat of that load test as evidence \cite{evaluation}.
+
+\chapter{Demonstration and Conclusion}
+\section{Demonstration}
+Start the local launcher and open the demo page. Compare the two preset health schemes and
+show how each source and its verification date is displayed. Look up PIN 147004 and identify
+which dataset supplied the response. In database mode, create a developer key and run the
+prefilled request. Show HTTP 200 and the response fields. Revoke the key and rerun the same
+request to demonstrate HTTP 401. Use the diagrams to explain how the API and import flows
+connect to the stored operational records.
+
+\section{Conclusion and limits}
+BharatOS provides a working local application for discovering schemes, comparing attributed
+records, looking up postal offices and consuming civic data through a protected API.
+The test evidence covers the public, developer and administrator paths as well as ingestion
+and recovery. A current monthly PIN directory import, a volunteer developer study and production
+deployment remain outside the verified delivery. Each record exposes the information users
+need to check its origin and relevance with the official provider.
+
+\begin{thebibliography}{9}
+\bibitem{repository} BharatOS project repository and application revision.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/commit/487ca3b}.
+\bibitem{srs} BharatOS current Software Requirements Specification.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/blob/master/docs/SRS_CURRENT.md}.
+\bibitem{tests} Functional requirement test coverage.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/blob/master/docs/REQUIREMENTS_TESTS.md}.
+\bibitem{uml} BharatOS UML sources and diagram descriptions.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/tree/master/docs/diagrams}.
+\bibitem{dfd} BharatOS data flow diagrams.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/blob/master/docs/diagrams/DFD.md}.
+\bibitem{sources} BharatOS data source register.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/blob/master/docs/DATA_SOURCES.md}.
+\bibitem{evaluation} Recorded application and performance evaluation.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/tree/master/docs/evaluation}.
+\bibitem{operations} Local Compose deployment and recovery documentation.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/blob/master/code/deploy/README.md}.
+\bibitem{checks} BharatOS release verification workflow.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/actions/runs/47084012640}.
+\bibitem{template} TIET UCS503P repository template.
+\url{https://github.com/tiet-ucs503/ucs503p-202627odd-template}.
+\bibitem{proposal} BharatOS project proposal. Source of the red TIET cover logo.
+\url{https://github.com/Hercules-531/ucs503p--SE_project/blob/master/project-proposal/BharatOS_Proposal.pdf}.
+\end{thebibliography}
+
+\end{document}
