@@ -30,3 +30,15 @@ The public portal is server-rendered using FastAPI and Jinja. PostgreSQL serves 
 Developer sessions and API keys are stored as hashes. Standard access logs omit query values, credentials and request bodies. Successful database backups contain account and usage information and require private storage. The responsive portal includes a keyboard-operated mobile menu and supports the system reduced-motion preference.
 
 The local datasets consist of dated scheme snapshots and selected postal data. The historical Department of Posts file provides an archive of 19,252 distinct PINs in the separately imported configuration. A current monthly import, a volunteer usability study and production deployment remain outside the verified local delivery. [Data source register](DATA_SOURCES.md) · [Evaluation evidence](evaluation/README.md)
+
+## Development and testing method
+
+BharatOS used incremental development to deliver independently testable capabilities.
+Iterative improvements then refined the search interface, API and import diagnostics.
+The requirements-to-test links apply the V-model idea of matching specification and
+verification without requiring the project to follow the V-model as a whole.
+
+Unit and route tests verify validation, error contracts and filtering. Browser tests
+exercise full public and developer workflows. PostgreSQL, Redis and Compose tests cover
+integration, including database recovery. The test matrix identifies reproducible evidence
+for each required behavior. [Requirements and tests](REQUIREMENTS_TESTS.md)
