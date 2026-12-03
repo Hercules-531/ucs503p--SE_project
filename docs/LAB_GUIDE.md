@@ -2,8 +2,8 @@
 
 ## Part 1: Simple overall explanation
 
-For exam revision, see the [software engineering viva guide](SOFTWARE_ENGINEERING_VIVA.md),
-the [current SRS](SRS_CURRENT.md), and the [data flow diagrams](diagrams/DFD.md).
+For exam revision, see the [current SRS](SRS_CURRENT.md) and the
+[data flow diagrams](diagrams/DFD.md).
 
 ### 60-second project explanation
 

@@ -11,7 +11,6 @@ lookup, developer API keys and an administrator view.
 | Document | What it covers |
 | --- | --- |
 | [Current SRS](SRS_CURRENT.md) | Scope, functional requirements, constraints and acceptance evidence |
-| [Software engineering viva](SOFTWARE_ENGINEERING_VIVA.md) | SDLC models, requirements, UML, DFD and testing |
 | [UML diagrams](diagrams/README.md) | Use cases, class design, request sequence, ingestion activity and components |
 | [Data flow diagrams](diagrams/DFD.md) | Context and Level 1 data flow |
 | [Test coverage](REQUIREMENTS_TESTS.md) | Requirements linked to automated tests |
