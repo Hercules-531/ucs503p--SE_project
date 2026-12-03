@@ -1,5 +1,5 @@
 @startuml
-title BharatOS — Target Component Diagram
+title BharatOS — Component Diagram
 left to right direction
 skinparam backgroundColor #F7F9FC
 skinparam shadowing false
@@ -15,49 +15,45 @@ skinparam CloudBackgroundColor #FFF5E7
 skinparam PackageBorderColor #AAB4C6
 skinparam PackageBackgroundColor #EEF1FB
 
-actor "Public User" as Citizen
+actor Citizen
 actor Developer
-actor Administrator as Admin
+actor Administrator
+actor Operator
 
-package "Web experience" {
-  [Public Scheme Portal] as Portal
-  [Developer Console] as DevConsole
-  [Admin Dashboard] as AdminUI
-  [API Documentation] as Docs
+package "BharatOS application" {
+  [Public Portal] as Portal
+  [Developer Console] as Dev
+  [Administrator View] as Admin
+  [OpenAPI Reference] as Docs
+  [FastAPI routes] as Routes
+  [Developer Access] as Auth
+  [Catalogue Queries] as Query
+  [Snapshot Adapters] as Import
+  [Source Checks and Usage] as Monitor
 }
-
-package "Python services" {
-  [API Gateway] as Gateway
-  [Account & API Key Service] as Auth
-  [Scheme & Location Service] as DataService
-  [Ingestion Worker] as Worker
-  [Monitoring & Request Logging] as Monitor
-}
-
-database "PostgreSQL\nnormalized records" as Postgres
-database "Redis\ncache + rate limits" as Redis
-cloud "Permitted official sources\nOGD · myScheme · API Setu" as Sources
-cloud "Scheduler" as Scheduler
+database "PostgreSQL or SQLite" as DB
+database "Redis (optional)" as Redis
+artifact "Approved snapshots" as Snapshots
+cloud "Official source pages" as Official
 
 Citizen --> Portal
-Developer --> DevConsole
+Developer --> Dev
 Developer --> Docs
-Admin --> AdminUI
-
-Portal --> Gateway : anonymous discovery
-DevConsole --> Gateway : versioned REST + API key
-AdminUI --> Gateway : administrative API
-Docs ..> Gateway : describes contract
-
-Gateway --> Auth : validate identity/key
-Gateway --> Redis : quota + cached responses
-Gateway --> DataService : canonical query
-Gateway --> Monitor : request event
-Auth --> Postgres : accounts + key hashes
-DataService --> Postgres : normalized records + provenance
-Worker --> Postgres : atomic dataset updates
-Worker --> Redis : invalidate cache
-Worker --> Monitor : run metrics
-Scheduler --> Worker : trigger ingestion
-Sources --> Worker : public datasets/APIs
+Administrator --> Admin
+Operator --> Import : run importer or scheduler
+Portal --> Routes
+Dev --> Routes
+Admin --> Routes
+Docs ..> Routes : describes endpoints
+Routes --> Auth
+Routes --> Query
+Routes --> Monitor
+Auth --> DB : accounts, sessions and keys
+Auth --> Redis : quotas
+Query --> DB : records and provenance
+Query --> Redis : catalogue cache
+Snapshots --> Import
+Import --> DB : records, runs and revisions
+Monitor --> DB : checks and usage
+Monitor --> Official : fixed HEAD checks
 @enduml

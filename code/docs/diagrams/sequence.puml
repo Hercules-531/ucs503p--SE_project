@@ -12,48 +12,46 @@ skinparam databaseBackgroundColor #DDF5F1
 skinparam responseMessageBelowArrow true
 
 actor Developer
-participant "API Gateway" as Gateway
-participant "API Key Service" as KeyService
-participant "Rate Limit Service" as Limiter
-participant "Scheme Service" as Service
-database Redis
+participant "Protected route" as API
+participant "Key validation" as Auth
+participant "Catalogue service" as Catalogue
 database PostgreSQL as DB
-participant "Request Logger" as Logger
+database "Redis (optional)" as Redis
+participant "Usage logger" as Log
 
-Developer -> Gateway: GET /v1/schemes/{id}\nX-API-Key: key
-Gateway -> KeyService: validate(key)
+Developer -> API: GET /api/v1/schemes (unpaged)\nX-API-Key: key
+API -> Auth: validate the supplied key
+opt key supplied
+  Auth -> DB: look up key hash and revocation state
+  DB --> Auth: key record or no match
+end
+Auth --> API: active key ID or rejection
 
 alt key missing, invalid or revoked
-  KeyService --> Gateway: invalid
-  Gateway -> Logger: record(401, request metadata)
-  Gateway --> Developer: 401 INVALID_API_KEY
-else key valid
-  KeyService --> Gateway: developer_id
-  Gateway -> Limiter: consumeQuota(developer_id)
-  Limiter -> Redis: INCR rate-limit key
-  Redis --> Limiter: current count + TTL
-
+  API --> Developer: 401 INVALID_API_KEY
+else active key
+  opt Redis configured
+    API -> Redis: consume quota by API key ID
+    Redis --> API: quota decision
+  end
   alt quota exceeded
-    Limiter --> Gateway: denied + retry_after
-    Gateway -> Logger: record(429, request metadata)
-    Gateway --> Developer: 429 RATE_LIMITED
-  else quota available
-    Limiter --> Gateway: allowed
-    Gateway -> Redis: GET response cache key
-
-    alt cache hit
-      Redis --> Gateway: cached response + freshness
-    else cache miss
-      Redis --> Gateway: null
-      Gateway -> Service: getScheme(id)
-      Service -> DB: SELECT normalized record + source
-      DB --> Service: scheme record
-      Service --> Gateway: canonical response data
-      Gateway -> Redis: SET response with TTL
+    API -> Log: record key ID, status, endpoint and duration
+    API --> Developer: 429 RATE_LIMITED with Retry-After
+  else request allowed
+    API -> Catalogue: resolve unpaged scheme catalogue
+    opt catalogue cache configured
+      Catalogue -> DB: read dataset revision
+      Catalogue -> Redis: get canonical records by revision
+      Redis --> Catalogue: cached records or cache miss
     end
-
-    Gateway -> Logger: record(status, latency, endpoint)
-    Gateway --> Developer: 200 data + provenance metadata
+    opt cache miss or cache unavailable
+      Catalogue -> DB: read normalized schemes and provenance
+      DB --> Catalogue: stored scheme records
+      Catalogue -> Redis: cache records if available
+    end
+    Catalogue --> API: canonical records and provenance
+    API -> Log: record key ID, status, endpoint and duration
+    API --> Developer: 200 data and metadata
   end
 end
 @enduml

@@ -35,25 +35,19 @@ BharatOS is a student-built portal and API for Indian public schemes and civic d
 | --- | --- | --- |
 | Public User | Uses public features without needing an account. | Search/filter schemes, view details, check potential fit and look up PIN codes. |
 | Registered Developer | Is a specialized user who also has developer credentials. | Sign in, manage API keys, read docs, test/call APIs and view usage. |
-| Administrator | Operates the platform. | Manage sources, trigger ingestion, monitor freshness and review abuse. |
-| Government Data Source | An external system supplying permitted records. | Provides datasets or API responses to ingestion. |
-| Scheduler | An external time-based trigger. | Starts scheduled ingestion runs. |
+| Administrator | Uses the token-protected monitoring surface. | Inspect runs, freshness and API usage; run official source-page checks. |
+| Data Operator | Supplies trusted input and operates the local stack. | Approve files, run imports, and manage optional scheduled jobs. |
+| Official Source | Publishes records and responds to page checks. | Supplies source material or a reachability result. |
 
 ### Use Case Diagram
 
 ![BharatOS use case diagram](diagrams/rendered/use-case.svg)
 
-The diagram answers “who can ask BharatOS to do what?” The large rectangle is the system boundary. Actors remain outside it. The internal use cases are grouped into citizen discovery, developer platform and data operations.
-
-Relationship justification:
-
-- `Registered Developer --|> Public User` is actor generalization: a registered developer may also use public discovery features, whether or not signed in.
-- “View scheme details” **includes** “Review source and freshness” because every detail response must show provenance.
-- “Manage API keys” **includes** session authentication because each key operation checks the developer's session. Registering or signing in is a separate use case; a valid existing session avoids signing in again.
-- In the **target design**, “Call versioned API” includes key validation, rate-limit enforcement and provenance. The current implementation enforces rate limits only when Redis is configured; the in-memory demonstration mode does not provide rate limiting.
-- “Test an endpoint” **includes** “Call versioned API” because the playground uses the same public contract.
-- Ingestion **includes** normalization and deduplication as distinct mandatory steps in the target pipeline.
-- No `extend` relationship is used merely to decorate the diagram. Optional exceptional paths are clearer in the activity and sequence diagrams.
+The diagram shows who uses BharatOS and for which goals. The system boundary encloses
+use cases. Generalization from Registered Developer to Public User indicates that a
+developer can use the same public discovery tools. The protected request includes key
+validation. Importing an approved snapshot includes validation and normalization.
+Quota handling and failure branches are shown in the sequence and activity diagrams.
 
 ### Major use cases to explain verbally
 
@@ -70,27 +64,32 @@ Relationship justification:
 
 ![BharatOS class diagram](diagrams/rendered/class.svg)
 
-This is the static/domain view. `NormalizedRecord` captures fields shared by data exposed through the platform. `Scheme` and `Location` inherit from it. `SourceMetadata` is composed into each normalized record because provenance must travel with the record. A scheme owns one or more `EligibilityRule` objects. A `DeveloperAccount` owns zero or more `ApiKey` objects, and keys authorize request logs. `DataSourceAdapter` is an interface implemented by API/file adapters.
-
-Key multiplicities:
-
-- One developer account owns `0..*` keys; a new account may have none, while active developers may rotate several.
-- One key can authorize `0..*` requests; each logged protected request refers to one key.
-- One dataset contains `0..*` normalized records; an empty new dataset is valid before its first successful run.
-- One data source publishes `1..*` datasets and produces `0..*` ingestion runs.
-- One scheme composes `1..*` eligibility rules; deleting the scheme removes those scheme-specific rules.
+The class diagram separates civic records from developer access records. A
+`DeveloperAccount` can own zero or more sessions and keys. Each logged protected request
+refers to one API key. A `StoredRecord` carries a serialized scheme or location payload
+instead of being a superclass of those Pydantic models. A scheme and a location each
+contain source metadata. A location may list multiple postal offices. The abstract
+`DataSourceAdapter` supplies normalized records and declares dataset import policy.
 
 ### Sequence Diagram
 
 ![BharatOS sequence diagram](diagrams/rendered/sequence.svg)
 
-This is the **target** runtime/time-ordered view for a protected API request. The gateway validates the key and checks quota before using a cache or the data service. The `alt` fragments show invalid-key, rate-limit, cache-hit and cache-miss paths. In the current database mode, key validation and the cache revision check still query the database on a cache hit; the cache avoids loading the full scheme catalogue, not every database access. PIN lookups use the database directly. Redis and limits are optional in local development.
+The sequence shows one unpaged scheme-list request in database mode. The route
+validates an active key, applies the per-key quota when Redis is configured, then asks
+for the catalogue. A cache hit avoids loading the full catalogue. The key lookup and
+dataset revision check still use the database. An invalid key receives HTTP 401 and
+does not appear in per-key usage. PIN lookups read the database directly.
 
 ### Activity Diagram
 
 ![BharatOS activity diagram](diagrams/rendered/activity.svg)
 
-This is the **target** control-flow view of ingestion. It has paths for collection, validation, quarantine, deduplication and publication. Today a failed batch publishes zero records. The last good data remains available with `review_due` status. Each failed run records a diagnostic code and the first offending record or CSV line when known. Keep the original snapshot for investigation. After correcting the adapter or obtaining a corrected snapshot, repeat the import. Configurable thresholds and selective release of quarantined records remain planned.
+The activity diagram shows batch validation, normalization, grouping, and the
+update of records, indexes and dataset revisions. A failed batch publishes zero new
+records. Existing affected records remain available with review status, and the system
+records a safe diagnostic for the import. After correcting the input or adapter, repeat
+the import to verify recovery.
 
 ### Component Diagram
 

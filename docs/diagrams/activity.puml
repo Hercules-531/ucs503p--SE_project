@@ -10,52 +10,29 @@ skinparam ActivityDiamondBackgroundColor #FFF0D8
 skinparam ActivityDiamondBorderColor #EE8F2A
 
 start
-:Select enabled, permitted source;
-:Create ingestion run;
-
-partition "Collect" {
-  :Request public API or read source file;
-  if (Source available?) then (yes)
-    :Record source version and retrieval time;
-  else (no)
-    :Mark run failed;
-    :Keep last known records with stale status;
+:Choose an allowlisted adapter and approved input;
+:Register dataset and create an ingestion run;
+partition "Collect and validate" {
+  :Read source records or a checked local snapshot;
+  :Validate the batch and normalize fields;
+  :Combine equivalent office rows by PIN;
+  :Check scheme identifiers and slugs;
+  :Attach source metadata;
+}
+if (Batch can be published?) then (yes)
+  :Upsert records and update scheme search indexes;
+  :Mark omitted records for review when the snapshot is complete;
+  :Increment the dataset revision to refresh cache keys;
+  if (Storage transaction succeeds?) then (yes)
+    :Record success and accepted record count;
+    :Commit the transaction;
     stop
-  endif
-}
-
-partition "Validate and normalize" {
-  while (More raw records?) is (yes)
-    :Parse raw record;
-    if (Schema and values valid?) then (yes)
-      :Map fields to canonical schema;
-      :Preserve original source values;
-      :Standardize names and identifiers;
-      if (Duplicate record?) then (yes)
-        :Merge using deterministic rules;
-      else (no)
-        :Create normalized record;
-      endif
-      :Attach provenance and freshness;
-      :Add to accepted batch;
-    else (no)
-      :Quarantine record with reason;
-      :Increment rejected count;
-    endif
-  endwhile (no)
-}
-
-partition "Store and publish" {
-  if (Batch quality threshold met?) then (yes)
-    :Commit accepted records atomically;
-    :Update search indexes;
-    :Invalidate affected cache keys;
-    :Publish dataset freshness status;
-    :Mark ingestion run successful;
   else (no)
-    :Roll back batch;
-    :Mark run rejected for review;
+    :Roll back the failed writes;
   endif
-}
+endif
+:Keep previously published records;
+:Record the run failure and safe diagnostic;
+:Mark affected records for review and refresh their revision;
 stop
 @enduml

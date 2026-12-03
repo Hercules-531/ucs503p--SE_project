@@ -24,7 +24,7 @@
   <rect class="store" x="1054" y="141" width="329" height="33"/><path class="rule" d="M1054 141 H1383 M1054 174 H1383 M1102 141 V174"/><text x="1078" y="163" class="label" text-anchor="middle">D1</text><text x="1112" y="163" class="label">Catalogue and provenance</text>
   <line class="flow" x1="1052" x2="824" y1="158" y2="158"/><text x="938" y="152" class="label" text-anchor="middle">Scheme and office records</text>
   <rect class="entity" x="29" y="246" width="207" height="60"/><text x="132.5" y="282" class="node" text-anchor="middle">E2  Developer</text>
-  <rect class="process" x="564" y="236" width="258" height="151" rx="14"/><text x="693" y="317.5" class="node" text-anchor="middle">2.0  Manage access and serve API</text>
+  <rect class="process" x="564" y="236" width="258" height="151" rx="14"/><text x="693" y="317.5" class="node" text-anchor="middle">2.0  Serve developer API</text>
   <line class="flow" x1="238" x2="562" y1="267" y2="267"/><text x="400" y="261" class="label" text-anchor="middle">Credentials, key actions and data requests</text>
   <line class="flow" x1="562" x2="238" y1="296" y2="296"/><text x="400" y="290" class="label" text-anchor="middle">Session and key results, data, errors and usage</text>
   <rect class="store" x="1054" y="240" width="329" height="33"/><path class="rule" d="M1054 240 H1383 M1054 273 H1383 M1102 240 V273"/><text x="1078" y="262" class="label" text-anchor="middle">D1</text><text x="1112" y="262" class="label">Catalogue and provenance</text>
