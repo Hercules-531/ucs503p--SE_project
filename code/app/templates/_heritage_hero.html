@@ -2,14 +2,13 @@
   <div class="heritage-stage">
     <span class="heritage-paper hero-paper" aria-hidden="true"></span>
     <div class="heritage-ornaments" aria-hidden="true">
-      <span class="konark-mark heritage-wheel heritage-wheel-left"></span>
-      <span class="konark-mark heritage-wheel heritage-wheel-right"></span>
-      <span class="heritage-rangoli heritage-rangoli-left"></span>
-      <span class="heritage-mandala"></span>
+      <span class="ambient-disc heritage-wheel heritage-wheel-left"></span>
+      <span class="ambient-disc heritage-wheel heritage-wheel-right"></span>
+      <span class="ambient-disc heritage-rangoli heritage-rangoli-left"></span>
+      <span class="ambient-disc heritage-mandala"></span>
       <span class="heritage-bell heritage-bell-left"></span>
       <span class="heritage-bell heritage-bell-right"></span>
       <span class="heritage-peacock heritage-peacock-left"></span>
-      <span class="heritage-peacock heritage-peacock-right"></span>
     </div>
 
     <figure class="heritage-view">
@@ -30,10 +29,21 @@
       </div>
       <div class="hero-vines" aria-hidden="true">
         <span class="hero-vine hero-vine-left"></span>
-        <span class="hero-vine hero-vine-right"></span>
+        <span class="hero-vine hero-vine-right">
+          <span class="hero-perch">
+            <img src="{{ url_for('static', path='images/birds-on-branch.webp').path }}" width="430" height="323" alt="">
+          </span>
+        </span>
+        <span class="hero-vine hero-vine-bloom hero-vine-bloom-left"></span>
+        <span class="hero-vine hero-vine-bloom hero-vine-bloom-right"></span>
         <span class="hero-vine hero-vine-crown hero-vine-crown-left"></span>
         <span class="hero-vine hero-vine-crown hero-vine-crown-right"></span>
         <span class="hero-floral-seal"></span>
+      </div>
+      <div class="hero-frame-life" aria-hidden="true">
+        <img class="hero-crown-bird" src="{{ url_for('static', path='images/bee-eater-print.webp').path }}"
+          width="310" height="465" alt="">
+        <span class="hero-lotus hero-lotus-right"></span>
       </div>
       <figcaption class="heritage-caption">
         <span>Modhera Sun Temple</span>
@@ -42,8 +52,13 @@
     </figure>
 
     <div class="heritage-copy">
-      <h1 id="landing-title">Public <br>schemes. <span>One place to look.</span></h1>
+      <h1 id="landing-title">Public schemes. <span>One place to look.</span></h1>
     </div>
+    <div class="hero-ambient">
+      <button class="button hero-motion-toggle" type="button" aria-pressed="false" hidden>Pause motion</button>
+      <button class="button hero-sound-toggle" type="button" aria-pressed="false" hidden>Bell sound</button>
+    </div>
+    <audio class="hero-bell-sound" src="{{ url_for('static', path='audio/temple-bell.mp3').path }}" preload="none" loop></audio>
     <div class="hero-control">
       <a class="hero-button" href="#scheme-filters">
         <span>Scroll to explore</span>

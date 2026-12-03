@@ -126,8 +126,8 @@ After switching to a recovered database, pass
 Both commands accept `--project NAME` before the action. Schedule backups and repeat the
 recovery drill periodically.
 
-To enable the read-only `/admin` monitoring page, set a separate random `ADMIN_TOKEN` of at
-least 32 characters in `.env` (or in the server environment) and restart. The page shows stored
+To enable the protected monitoring API, set a separate random `ADMIN_TOKEN` of at
+least 32 characters in `.env` (or in the server environment) and restart. The `GET /api/v1/admin/overview` route returns stored
 record counts, source verification freshness, authenticated API request/error counts and the ten
 most recent ingestion runs. Import status records the last attempt; it is not a live source check.
 The token is sent in the `X-Admin-Token` header and is not stored in browser storage. Monitoring

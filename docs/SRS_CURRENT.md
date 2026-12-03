@@ -19,7 +19,7 @@ Citizens browse scheme information and postal snapshots without an account. Deve
 | CS-07 | Apply per-key quotas with configured Redis and reuse cached catalogue data when valid. | `tests/test_rate_limit.py`, `tests/test_cache.py` and `tests/test_service_integration.py` |
 | CS-08 | Present an interactive API playground, a local OpenAPI reference and recorded request usage. | `tests/test_browser_workflows.py`, developer and API reference cases |
 | CS-09 | Validate source snapshots, normalize records, merge duplicate office entries and retain source metadata. | `tests/test_ogd_pincode.py` and `tests/test_ingestion.py` |
-| CS-10 | Show dataset freshness, ingestion runs and API activity through an administrator-protected view. | `tests/test_admin.py` and `tests/test_source_checks.py` |
+| CS-10 | Show dataset freshness, ingestion runs and API activity through a protected operations API. | `tests/test_admin.py` and `tests/test_source_checks.py` |
 | CS-11 | Provide a walkthrough with examples available in the running catalogue. | `tests/test_demo.py`, walkthrough cases |
 | CS-12 | Back up and restore the PostgreSQL application database and verify the recovered system. | `tests/test_database_backup.py` and `tests/test_compose_deployment.py` |
 

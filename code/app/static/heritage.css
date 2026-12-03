@@ -94,6 +94,16 @@
 .heritage-view, .heritage-ornaments { position: absolute; inset: 0; margin: 0; }
 .heritage-ornaments { pointer-events: none; }
 .heritage-wheel, .heritage-rangoli { position: absolute; color: var(--brass); }
+.ambient-disc::before, .heritage-bell::before, .heritage-peacock::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.ambient-disc::before {
+  background: currentColor;
+  mask: var(--ornament-mask) center / contain no-repeat;
+}
+.heritage-wheel { aspect-ratio: 1; --ornament-mask: url("images/konark-wheel.svg"); }
 
 .heritage-wheel-left {
   top: 17%;
@@ -111,8 +121,7 @@
 
 .heritage-rangoli {
   aspect-ratio: 1;
-  background: currentColor;
-  mask: url("images/rangoli.svg") center / contain no-repeat;
+  --ornament-mask: url("images/rangoli.svg");
 }
 
 .heritage-rangoli-left { top: 15%; left: 23%; width: clamp(68px, 12vw, 200px); opacity: .24; }
@@ -129,6 +138,11 @@
   opacity: .44;
   pointer-events: none;
 }
+.heritage-ornaments .heritage-mandala { background: none; mask-image: none; }
+.heritage-ornaments .heritage-mandala::before {
+  background: url("images/gold-mandala.webp") center / contain no-repeat;
+  mask-image: radial-gradient(closest-side, #000 93%, transparent);
+}
 
 .heritage-bell, .heritage-peacock { position: absolute; }
 .heritage-bell {
@@ -136,6 +150,9 @@
   width: clamp(42px, 5vw, 70px);
   aspect-ratio: 82 / 154;
   opacity: .75;
+  transform-origin: center top;
+}
+.heritage-bell::before {
   background: url("images/temple-bell.svg") center / contain no-repeat;
   transform-origin: center top;
 }
@@ -143,13 +160,37 @@
 .heritage-bell-right { right: clamp(45px, 15vw, 240px); }
 .heritage-peacock {
   bottom: 13%;
-  width: clamp(65px, 11vw, 154px);
-  aspect-ratio: 172 / 132;
-  opacity: .83;
-  background: url("images/peacock-engraving.svg") center / contain no-repeat;
+  width: clamp(65px, 9vw, 136px);
+  aspect-ratio: 2 / 3;
+  opacity: .89;
 }
-.heritage-peacock-left { left: 22%; }
-.heritage-peacock-right { right: 22%; scale: -1 1; }
+.heritage-peacock::before { background: url("images/peacock-print.webp") center / contain no-repeat; }
+.heritage-peacock-left { left: 18%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .heritage-ornaments .ambient-disc::before,
+  .catalogue-art .ambient-disc::before { animation: ambient-spin 68s linear infinite; }
+  .heritage-ornaments .heritage-wheel-right::before,
+  .catalogue-art .catalogue-kolam::before { animation-direction: reverse; animation-duration: 82s; }
+  .heritage-ornaments .heritage-rangoli::before,
+  .catalogue-art .catalogue-rosette::before { animation-duration: 41s; }
+  .heritage-bell::before { animation: ambient-bell 5.4s ease-in-out infinite; }
+  .heritage-bell-right::before { animation-delay: -.9s; }
+  .ambient-paused .ambient-disc::before, .ambient-paused .heritage-bell::before,
+  .ambient-offscreen .ambient-disc::before, .ambient-offscreen .heritage-bell::before {
+    animation-play-state: paused;
+  }
+}
+@keyframes ambient-spin { to { transform: rotate(1turn); } }
+@keyframes ambient-bell {
+  0%, 100% { transform: rotate(0); }
+  8% { transform: rotate(-8deg); }
+  17% { transform: rotate(8deg); }
+  28% { transform: rotate(-5deg); }
+  40% { transform: rotate(3deg); }
+  56% { transform: rotate(-2deg); }
+  74% { transform: rotate(0); }
+}
 
 .heritage-portal {
   position: absolute;
@@ -216,19 +257,30 @@
   content: "";
 }
 .hero-vine-right::before { transform: scaleX(-1); }
+.hero-vine-bloom {
+  inset-block: 7% 2%;
+  width: clamp(98px, 33%, 205px);
+  opacity: .65;
+}
+.hero-vine-bloom::before { background-image: url("images/flowering-vine-print.webp"); background-size: contain; }
+.hero-vine-bloom-left { left: -12%; }
+.hero-vine-bloom-left::before { transform: rotate(10deg); }
+.hero-vine-bloom-right { right: -12%; }
+.hero-vine-bloom-right::before { transform: rotate(-10deg) scaleX(-1); }
 .hero-vine-crown {
-  inset-block: -52px auto;
+  inset-block: -23px auto;
   width: clamp(34px, 7vw, 94px);
   height: clamp(79px, 14svh, 141px);
   opacity: .82;
 }
 .hero-vine-crown-left { right: calc(50% + 18px); }
 .hero-vine-crown-right { left: calc(50% + 18px); }
+.hero-vine-crown::before { background-image: url("images/mango-vine.svg"); background-size: contain; }
 .hero-vine-crown-left::before { transform: rotate(55deg); }
 .hero-vine-crown-right::before { transform: rotate(-55deg) scaleX(-1); }
 .hero-floral-seal {
   position: absolute;
-  inset: -56px 0 auto;
+  inset: auto 0 -36px;
   width: clamp(27px, 3.3vw, 46px);
   aspect-ratio: 1;
   margin-inline: auto;
@@ -236,17 +288,70 @@
   mask: url("images/rangoli.svg") center / contain no-repeat;
 }
 
+.hero-frame-life {
+  position: absolute;
+  z-index: 2;
+  inset: var(--arch-top) 0 auto;
+  width: var(--arch-width);
+  height: var(--arch-height);
+  margin-inline: auto;
+  pointer-events: none;
+}
+.hero-perch, .hero-crown-bird, .hero-lotus { position: absolute; }
+.hero-perch {
+  --perch-length: clamp(12px, 1.8vw, 26px);
+  top: 50%;
+  left: 64%;
+  width: clamp(55px, 7vw, 110px);
+}
+.hero-perch::before {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: var(--perch-length);
+  aspect-ratio: 144 / 54;
+  background: url("images/vine-perch.svg") center / contain no-repeat;
+  transform: translateY(-58%);
+  content: "";
+}
+.hero-perch img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translate(calc(var(--perch-length) - 6px - 17%), -79%) scaleX(-1);
+}
+.hero-crown-bird {
+  top: 7.5%;
+  left: 60%;
+  width: clamp(34px, 3.6vw, 56px);
+  height: auto;
+  transform: translate(-64%, -72%);
+}
+.hero-lotus {
+  top: 96%;
+  width: clamp(56px, 24%, 126px);
+  aspect-ratio: 8 / 5;
+}
+.hero-lotus::before {
+  position: absolute;
+  inset: 0;
+  background: url("images/painted-lotus.svg") center / contain no-repeat;
+  content: "";
+}
+.hero-lotus-right { left: 103%; }
+.hero-lotus-right::before { transform: translate(-50%, -85%) rotate(10deg); }
+
 .heritage-copy {
   position: absolute;
-  z-index: 1;
-  left: var(--scene-edge);
-  bottom: max(58px, 8.5svh);
-  width: 23vw;
+  z-index: 3;
+  inset: clamp(106px, 12svh, 118px) 16px auto;
+  text-align: center;
   color: #f7ebd5;
+  pointer-events: none;
 }
 
 .heritage-copy h1 {
-  margin: 0;
+  margin: 0 auto;
   font-size: clamp(2.4rem, 3.7vw, 4.4rem);
   line-height: .95;
   letter-spacing: -.026em;
@@ -254,7 +359,7 @@
 
 .heritage-copy h1 span {
   display: block;
-  margin-top: 15px;
+  margin-top: 7px;
   font: 500 clamp(.94rem, 1.38vw, 1.24rem)/1.25 var(--body-font);
   letter-spacing: 0;
   color: #efd4a9;
@@ -284,6 +389,25 @@
 }
 
 .hero-control:focus-within { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+.hero-ambient {
+  position: absolute;
+  z-index: 3;
+  inset: auto auto clamp(23px, 3.8svh, 37px) var(--scene-edge);
+  display: flex;
+  gap: 7px;
+}
+.hero-ambient:focus-within { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+.hero-ambient .button {
+  --glass-fill: #4a2e1fae;
+  --glass-border: #ebcb9a4f;
+  --glass-highlight: #ffecd32e;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 18px;
+  color: #f3dfbb;
+  font-size: .76rem;
+}
+.hero-ambient .button:is(:hover, [aria-pressed="true"]) { --glass-fill: #856342aa; }
 .hero-button {
   display: inline-flex;
   min-height: 44px;
@@ -321,6 +445,7 @@
 
 .catalogue-art { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
 .catalogue-art span { position: absolute; aspect-ratio: 1; background: #a26542; }
+.catalogue-art .ambient-disc { background: none; color: #a26542; }
 .catalogue-art .catalogue-paper-drift {
   inset: -76px 0 auto;
   height: min(115svh, 100%);
@@ -334,27 +459,25 @@
   right: max(-48px, calc((100% - 1450px) / 2));
   width: clamp(200px, 30vw, 430px);
   opacity: .18;
-  mask: url("images/warli-circle.svg") center / contain no-repeat;
+  --ornament-mask: url("images/warli-circle.svg");
 }
 .catalogue-kolam {
   top: clamp(430px, 50vw, 680px);
   left: -105px;
   width: clamp(230px, 33vw, 450px);
   opacity: .16;
-  mask: url("images/kolam-knot.svg") center / contain no-repeat;
+  --ornament-mask: url("images/kolam-knot.svg");
 }
 .catalogue-art .catalogue-vine {
   width: clamp(106px, 14vw, 210px);
   aspect-ratio: 156 / 430;
-  background: #686449;
+  background: url("images/ornamental-vine.svg") center / contain no-repeat;
   opacity: .24;
-  mask: url("images/ornamental-vine.svg") center / contain no-repeat;
 }
 .catalogue-vine-left { top: 105px; left: -30px; rotate: -21deg; }
 .catalogue-vine-right { top: clamp(480px, 46vw, 660px); right: -20px; rotate: 24deg; scale: -1 1; }
 .catalogue-art :is(.catalogue-vine-upper, .catalogue-vine-lower) {
   width: clamp(90px, 12vw, 165px);
-  background: #977650;
   opacity: .22;
 }
 .catalogue-vine-upper { top: -148px; right: clamp(16px, 7vw, 112px); rotate: 58deg; }
@@ -364,8 +487,17 @@
   right: -44px;
   width: clamp(120px, 18vw, 220px);
   opacity: .13;
-  mask: url("images/rangoli.svg") center / contain no-repeat;
+  --ornament-mask: url("images/rangoli.svg");
 }
+.catalogue-art .catalogue-botanical {
+  width: clamp(160px, 23vw, 344px);
+  aspect-ratio: 2 / 3;
+  background: url("images/flowering-vine-print.webp") center / contain no-repeat;
+  opacity: .56;
+  mix-blend-mode: multiply;
+}
+.catalogue-botanical-left { top: clamp(212px, 17vw, 275px); left: -106px; rotate: 8deg; }
+.catalogue-botanical-right { bottom: -24px; right: -63px; scale: -1 1; rotate: -17deg; }
 .catalogue-art .catalogue-lotus {
   top: clamp(210px, 27vw, 390px);
   right: -32px;
@@ -389,8 +521,7 @@
 
 .explore-shell { max-width: 1320px; margin-inline: auto; padding: 0 28px clamp(64px, 8vw, 112px); }
 .scheme-finder { padding-top: clamp(46px, 6.3vw, 92px); }
-.section-rule { display: flex; align-items: center; gap: 17px; margin-bottom: clamp(26px, 4vw, 54px); color: #91633e; }
-.section-rule::before, .section-rule::after { flex: 1; height: 1px; background: var(--line); content: ""; }
+.section-rule { display: flex; align-items: center; justify-content: center; gap: 17px; margin-bottom: clamp(26px, 4vw, 54px); color: #91633e; }
 .section-rule .konark-mark { width: 35px; }
 .section-rule-sprig {
   width: 30px;
@@ -485,6 +616,15 @@
   background-color: var(--plum);
   color: var(--field);
 }
+.note-frieze {
+  position: absolute;
+  z-index: -1;
+  inset: -41px -10px;
+  background: linear-gradient(90deg, #28171185, #281711ae 42%, #24150fe4 59%, #2a1811a6),
+    url("images/painted-frieze.webp") center / cover no-repeat;
+  opacity: .62;
+  pointer-events: none;
+}
 
 .heritage-note > .heritage-mandala {
   right: max(-72px, calc((100% - 1580px) / 2));
@@ -525,16 +665,13 @@
 @media (max-width: 880px) {
   .landing-scene { --scroll-distance: clamp(430px, 100svh, 940px); }
   .heritage-stage {
-    --arch-top: clamp(112px, 21svh, 178px);
-    --arch-bottom: clamp(233px, 35svh, 310px);
+    --arch-top: clamp(176px, 24.5svh, 212px);
+    --arch-bottom: clamp(179px, 30svh, 266px);
     --arch-width: min(56vw, 51svh, 465px);
     --vine-outset: clamp(36px, 11vw, 54px);
   }
   .heritage-stage::before { inset: 91px 12px 13px; }
-  .heritage-copy { inset: auto 16px clamp(74px, 10svh, 95px); width: auto; text-align: center; }
   .heritage-copy h1 { font-size: clamp(2.45rem, min(9.8vw, 8.5svh), 4.7rem); line-height: .95; }
-  .heritage-copy h1 br { display: none; }
-  .heritage-copy h1 span { margin-top: 8px; }
   .heritage-caption {
     inset: auto 18px calc(var(--arch-bottom) - 23px);
     width: auto;
@@ -547,9 +684,8 @@
   .heritage-wheel-right { top: 23%; right: -25%; width: min(56vw, 375px); }
   .heritage-rangoli-left { top: 13%; left: 8%; }
   .heritage-mandala { right: -5%; bottom: 20%; width: min(41vw, 240px); }
-  .heritage-peacock { bottom: 17.5%; }
+  .heritage-peacock { bottom: 17.5%; width: clamp(58px, 12vw, 91px); }
   .heritage-peacock-left { left: 9%; }
-  .heritage-peacock-right { right: 9%; }
 }
 
 @media (max-width: 720px) {
@@ -557,10 +693,19 @@
   .page-explore .main-nav { top: 53px; background: #39211d; border: 1px solid #d9b47c50; }
   .heritage-stage { --arch-edge: 8px; }
   .hero-control { bottom: 19px; }
+  .hero-ambient { inset: auto 0 73px; justify-content: center; }
+  .hero-vine-bloom { opacity: .52; }
+  .hero-vine-bloom-left { left: -6%; }
+  .hero-vine-bloom-right { right: -6%; }
+  .heritage-bell { width: 37px; }
+  .heritage-bell-left { left: 19px; }
+  .heritage-bell-right { right: 19px; }
   .catalogue-warli { top: -24px; right: -61px; opacity: .14; }
   .catalogue-kolam { left: -122px; }
   .catalogue-vine-left { left: -41px; }
   .catalogue-vine-right { right: -40px; }
+  .catalogue-botanical-left { left: -83px; opacity: .46; }
+  .catalogue-botanical-right { right: -68px; }
   .explore-shell { padding-inline: 16px; }
   .finder-heading { gap: 8px; }
   .finder-heading .lede { margin-top: 10px; }
@@ -570,13 +715,17 @@
 }
 
 @media (max-height: 499px) {
-  .heritage-stage { --arch-top: 120px; --arch-bottom: 201px; --arch-width: min(46vw, 385px); }
-  .heritage-copy { bottom: 67px; }
-  .heritage-caption { bottom: 177px; }
+  .heritage-stage { --arch-top: 176px; --arch-bottom: 142px; --arch-width: min(46vw, 385px); }
+  .heritage-caption { bottom: 118px; }
 }
 
 @media (max-height: 650px) {
-  .hero-vine-crown { top: -28px; height: 76px; }
-  .hero-floral-seal { top: -32px; }
-  .heritage-bell { width: 42px; }
+  .hero-vine-crown { top: -16px; height: 62px; }
+  .hero-floral-seal { bottom: -29px; }
+}
+@media (max-height: 720px) {
+  .hero-crown-bird { top: 12%; left: 68%; width: clamp(30px, 3.2vw, 46px); }
+}
+@media (min-width: 881px) and (max-height: 720px) {
+  .heritage-stage { --arch-top: max(179px, 27svh); }
 }

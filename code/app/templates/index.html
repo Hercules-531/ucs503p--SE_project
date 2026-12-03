@@ -3,10 +3,10 @@
 {% block skip_target %}scheme-filters{% endblock %}
 {% block body_attributes %} class="page-explore"{% endblock %}
 {% block page_assets %}
-  <link rel="stylesheet" href="{{ url_for('static', path='heritage.css').path }}?v=8">
+  <link rel="stylesheet" href="{{ url_for('static', path='heritage.css').path }}?v=12">
   <script defer src="{{ url_for('static', path='vendor/gsap/gsap.min.js').path }}"></script>
   <script defer src="{{ url_for('static', path='vendor/gsap/ScrollTrigger.min.js').path }}"></script>
-  <script defer src="{{ url_for('static', path='heritage.js').path }}?v=6"></script>
+  <script defer src="{{ url_for('static', path='heritage.js').path }}?v=9"></script>
   <script type="module" src="{{ url_for('static', path='scheme-foil.js').path }}?v=2"></script>
 {% endblock %}
 {% block content %}
@@ -14,15 +14,17 @@
 <div class="catalogue-sheet">
   <div class="catalogue-art" aria-hidden="true">
     <span class="catalogue-paper-drift"></span>
-    <span class="catalogue-warli"></span>
-    <span class="catalogue-kolam"></span>
+    <span class="ambient-disc catalogue-warli"></span>
+    <span class="ambient-disc catalogue-kolam"></span>
     <span class="catalogue-vine catalogue-vine-left"></span>
     <span class="catalogue-vine catalogue-vine-right"></span>
     <span class="catalogue-vine catalogue-vine-upper"></span>
     <span class="catalogue-vine catalogue-vine-lower"></span>
-    <span class="catalogue-rosette"></span>
+    <span class="ambient-disc catalogue-rosette"></span>
     <span class="catalogue-lotus"></span>
     <span class="catalogue-paisley"></span>
+    <span class="catalogue-botanical catalogue-botanical-left"></span>
+    <span class="catalogue-botanical catalogue-botanical-right"></span>
   </div>
 <div class="explore-shell">
   <section class="scheme-finder" aria-labelledby="finder-title">

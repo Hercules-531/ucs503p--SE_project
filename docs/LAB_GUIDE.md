@@ -24,7 +24,7 @@ BharatOS is a student-built portal and API for Indian public schemes and civic d
 2. **Scheme details:** explains the broad purpose, possible relevance, responsible ministry, source and verification date.
 3. **Developer console:** uses a fixed demo key in in-memory mode. In database mode, developers register, sign in, create, rotate and revoke personal keys, view usage and call the API playground.
 4. **API documentation:** `/docs` explains the contract; `/reference` and `/openapi.json` provide the generated API reference and schema.
-5. **Admin view:** with a configured administrator token and database, displays recorded runs, quality indicators, usage totals, optional cache metrics and explicitly requested source-page checks. These checks do not prove dataset availability or current eligibility.
+5. **Operations API:** with a configured administrator token and database, displays recorded runs, quality indicators, usage totals, optional cache metrics and explicitly requested source-page checks. These checks do not prove dataset availability or current eligibility.
 6. **PIN lookup:** allows anonymous searches over loaded location records, displays all offices in a record and highlights third-party or stale provenance. PINs may still appear in the browser URL/history; server access logs redact the query.
 
 ## Part 2: Actors and use cases
@@ -127,7 +127,7 @@ No single diagram can accurately represent all five concerns without becoming un
 - Database-backed filters use stored scheme metadata indexes for category, state and audience. Free-text substring search currently uses SQL `LIKE`; it is not yet a full-text search engine and individual searches are not saved by the index.
 - Database mode provides developer accounts, hashed keys, rotation/revocation, expiring sessions and request logs. The fixed demo key works only without a configured database.
 - Configured Redis provides scheme-catalogue caching and fixed-window request limits. PIN lookups query the database directly. Without Redis, these features are disabled.
-- The protected administrator view shows recorded runs, freshness and quality indicators, cache counters, alerts and manually triggered HEAD checks of fixed official pages.
+- The protected operations API returns recorded runs, freshness and quality indicators, cache counters, alerts and manually triggered HEAD checks of fixed official pages.
 - A local Compose stack, optional localhost HTTPS, backup/restore tooling and measured prototype/service benchmarks are available. Public deployment and a developer pilot have not been completed.
 
 ### Target architecture
@@ -139,7 +139,7 @@ No single diagram can accurately represent all five concerns without becoming un
 5. **Provenance enrichment:** source, retrieval time, update time and freshness status are attached.
 6. **Storage:** a successful batch is committed atomically to PostgreSQL.
 7. **Serving:** the gateway validates the key and rate limit, checks Redis and queries the service on a miss.
-8. **Feedback:** request and ingestion metrics feed developer/admin dashboards.
+8. **Feedback:** request and ingestion metrics feed developer usage and operations reporting.
 
 ### Standard API contract
 
@@ -219,7 +219,7 @@ Open the **Demo** tab at `/demo` for shortcuts that use the data loaded in your 
 2. **0:40–1:30 — Citizen flow:** open the preset search and compare two schemes. Show their benefits, potential relevance and source dates. Use the PIN shortcut to show postcode records and provenance.
 3. **1:30–2:30 — Developer flow:** in in-memory mode use the demo key. In database mode sign in and create a personal key. Run the prefilled scheme request and show the response envelope.
 4. **2:30–3:05 — Error behaviour:** explain or demonstrate that a missing key returns a standard `401` error.
-5. **3:05–3:40 — Admin boundary:** if configured, load the dashboard with the administrator token; distinguish recorded import results and optional HEAD checks from a live guarantee of dataset availability.
+5. **3:05–3:40 — Admin boundary:** if configured, use the protected monitoring endpoint with the administrator token; distinguish recorded import results and optional HEAD checks from a live guarantee of dataset availability.
 6. **3:40–4:45 — UML:** use the use case diagram for requirements, sequence for live requests and activity for ingestion; mention what class/component diagrams add.
 7. **4:45–5:00 — Roadmap:** identify the current monthly PIN import, wider source coverage, production security and developer pilot as remaining work. The May 2019 archive supports historical PIN lookup.
 

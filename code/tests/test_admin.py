@@ -100,7 +100,6 @@ def test_admin_unavailable_without_strong_configured_token(monkeypatch):
     monkeypatch.setattr(web, "ADMIN_TOKEN", "short")
     with TestClient(web.app) as client:
         assert client.get("/api/v1/admin/overview").status_code == 503
-        assert "Monitoring is not configured" in client.get("/admin").text
 
 
 def test_monitoring_reports_failed_import_without_exposing_error(tmp_path, monkeypatch):

@@ -99,14 +99,28 @@ def test_heritage_arch_and_camera_move_with_scroll(developer_portal, width, heig
             photo = page.locator(".heritage-image")
             sheet = page.locator(".catalogue-sheet")
             vine = page.locator(".hero-vine-left")
-            right_vine = page.locator(".hero-vine-right")
+            vines = page.locator(".hero-vines")
+            birds = page.locator(".hero-perch img")
+            crown_bird = page.locator(".hero-crown-bird")
+            frame_life = page.locator(".hero-frame-life")
             hero_paper = page.locator(".hero-paper")
             cream_paper = page.locator(".catalogue-paper-drift")
             expect(stage).to_have_css("position", "sticky")
             assert stage.bounding_box()["height"] == height
+            heading = page.locator(".heritage-copy")
+            heading_box = heading.bounding_box()
+            assert abs(heading_box["x"] + heading_box["width"] / 2 - width / 2) < 2
             portal_bounds = portal.bounding_box()
+            assert heading_box["y"] + heading_box["height"] < portal_bounds["y"]
             assert portal_bounds["width"] <= width * 0.56
             photo_frame = photo.bounding_box()
+            vine_bounds = vine.bounding_box()
+            bird_bounds = birds.bounding_box()
+            crown_bounds = crown_bird.bounding_box()
+            expect(birds).to_have_attribute("src", "/static/images/birds-on-branch.webp")
+            expect(crown_bird).to_have_js_property("naturalWidth", 310)
+            assert crown_bounds["y"] < portal_bounds["y"]
+            expect(page.locator(".hero-lotus")).to_have_count(1)
             cream_start = cream_paper.evaluate("(el) => getComputedStyle(el).transform")
             expect(photo).to_have_attribute("src", "/static/images/modhera-hero-small.webp")
             expect(photo).to_have_js_property(
@@ -121,16 +135,16 @@ def test_heritage_arch_and_camera_move_with_scroll(developer_portal, width, heig
             scroll = "(top) => scrollTo({top, behavior: 'instant'})"
             page.evaluate(scroll, distance * 0.25)
             expect(reveal).not_to_have_css("mask-size", closed_mask)
-            expect(vine).not_to_have_css("transform", "none")
+            expect(vines).not_to_have_css("opacity", "1")
+            expect(frame_life).not_to_have_css("opacity", "1")
+            assert vine.bounding_box() == vine_bounds
+            assert birds.bounding_box() == bird_bounds
+            assert crown_bird.bounding_box() == crown_bounds
             expect(hero_paper).not_to_have_css("transform", "none")
             assert abs(stage.bounding_box()["y"]) < 2
             first_push = photo.bounding_box()
             assert first_push["width"] > photo_frame["width"]
             assert portal.bounding_box()["width"] > portal_bounds["width"]
-            arch_box = portal.bounding_box()
-            left_box = vine.bounding_box()
-            assert left_box["x"] + left_box["width"] < arch_box["x"]
-            assert right_vine.bounding_box()["x"] > arch_box["x"] + arch_box["width"]
             for side, direction in [("left", 1), ("right", -1)]:
                 wheel = page.locator(f".heritage-wheel-{side}")
                 rotation = wheel.evaluate(
@@ -171,6 +185,8 @@ def test_heritage_arch_and_camera_move_with_scroll(developer_portal, width, heig
 
             page.evaluate(scroll, 0)
             expect(reveal).to_have_css("mask-size", closed_mask)
+            expect(vines).to_have_css("opacity", "1")
+            expect(frame_life).to_have_css("opacity", "1")
             expect(photo).to_have_css("filter", re.compile(r"^(none|blur\(0px\))$"))
             assert portal.bounding_box() == portal_bounds
             assert photo.bounding_box() == photo_frame
@@ -190,6 +206,46 @@ def test_heritage_arch_and_camera_move_with_scroll(developer_portal, width, heig
             browser.close()
 
 
+def test_hero_ornaments_move_at_rest_and_bell_sound_pauses_on_departure(developer_portal):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(developer_portal, wait_until="domcontentloaded")
+            wheel = page.locator(".heritage-wheel-left")
+            bell = page.locator(".heritage-bell-left")
+            assert wheel.evaluate("(el) => getComputedStyle(el,'::before').animationName") == (
+                "ambient-spin"
+            )
+            assert bell.evaluate("(el) => getComputedStyle(el,'::before').animationName") == (
+                "ambient-bell"
+            )
+            motion = page.get_by_role("button", name="Pause motion")
+            motion.click()
+            expect(motion).to_have_attribute("aria-pressed", "true")
+            assert wheel.evaluate(
+                "(el) => getComputedStyle(el,'::before').animationPlayState"
+            ) == "paused"
+            motion.click()
+            expect(motion).to_have_attribute("aria-pressed", "false")
+
+            audio = page.locator(".hero-bell-sound")
+            expect(audio).to_have_js_property("paused", True)
+            page.get_by_role("button", name="Bell sound").click()
+            expect(audio).to_have_js_property("paused", False)
+            stage = page.locator(".heritage-stage")
+            distance = stage.evaluate(
+                "(stage) => stage.parentElement.offsetHeight - 2 * stage.offsetHeight"
+            )
+            page.evaluate("(top) => scrollTo({top, behavior: 'instant'})", distance * 0.9)
+            expect(audio).to_have_js_property("paused", True)
+            expect(stage).to_have_class(re.compile(r"ambient-offscreen"))
+            page.evaluate("scrollTo({top: 0, behavior: 'instant'})")
+            expect(audio).to_have_js_property("paused", False)
+        finally:
+            browser.close()
+
+
 def test_mobile_scheme_discovery_with_reduced_motion(developer_portal):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -205,6 +261,7 @@ def test_mobile_scheme_discovery_with_reduced_motion(developer_portal):
             expect(page.locator(".heritage-image")).to_have_css("filter", "none")
             expect(page.locator(".hero-vine-left")).to_have_css("transform", "none")
             expect(page.locator(".heritage-wheel-left")).to_have_css("transform", "none")
+            expect(page.get_by_role("button", name="Pause motion")).to_be_hidden()
             assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
 
             menu = page.get_by_role("button", name="Menu")
@@ -332,15 +389,15 @@ def test_admin_shows_the_rejected_csv_line_without_source_values(
         with pytest.raises(ValueError, match="CSV line 2"):
             ingest(session, OgdPincodeCsvAdapter(snapshot, datetime.now(UTC).date()))
 
+
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        request = playwright.request.new_context(base_url=developer_portal)
         try:
-            page = browser.new_page()
-            page.goto(f"{developer_portal}/admin", wait_until="domcontentloaded")
-            page.get_by_label("Administrator token").fill(token)
-            page.get_by_role("button", name="Load monitoring").click()
-            runs = page.locator("#admin-runs")
-            expect(runs).to_contain_text("INVALID_CSV_ROW (CSV line 2)")
-            expect(runs).not_to_contain_text("Private fixture")
+            response = request.get("/api/v1/admin/overview", headers={"X-Admin-Token": token})
+            assert response.ok
+            failed = response.json()["recent_ingestion_runs"][0]
+            assert failed["failure_code"] == "INVALID_CSV_ROW"
+            assert failed["failure_position"] == 2
+            assert "Private fixture" not in response.text()
         finally:
-            browser.close()
+            request.dispose()

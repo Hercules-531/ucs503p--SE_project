@@ -976,18 +976,6 @@ def api_reference(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(request=request, name="reference.html")
 
 
-@app.get("/admin", response_class=HTMLResponse, include_in_schema=False)
-def admin_overview(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="admin.html",
-        context={
-            **common_context("admin"),
-            "admin_configured": engine is not None and len(ADMIN_TOKEN) >= 32,
-        },
-    )
-
-
 @app.get(
     "/api/v1/schemes",
     response_model=SuccessEnvelope[list[Scheme]],

@@ -24,7 +24,6 @@ KEY_HEADER = {"X-API-Key": DEMO_API_KEY}
         "/schemes/pm-kisan",
         "/developers",
         "/docs",
-        "/admin",
         "/diagrams/index.html",
     ],
 )
@@ -32,6 +31,12 @@ def test_user_facing_routes_load(path: str) -> None:
     response = client.get(path)
     assert response.status_code == 200
     assert "Student project" in response.text
+
+
+def test_public_prototype_omits_admin_view() -> None:
+    assert client.get("/admin").status_code == 404
+    for path in ("/", "/demo"):
+        assert 'href="/admin"' not in client.get(path).text
 
 
 def test_unknown_scheme_page_returns_404() -> None:

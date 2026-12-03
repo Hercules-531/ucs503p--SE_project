@@ -4,7 +4,7 @@
 
 BharatOS is a local Software Engineering project for discovering Indian government schemes
 and accessing normalized civic data. The portal supports scheme search and comparison, PIN
-lookup, developer API keys and an administrator view.
+lookup, developer API keys and a protected operations API.
 
 ## Project documentation
 

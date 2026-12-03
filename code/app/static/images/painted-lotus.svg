@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" fill="none">
+  <defs>
+    <linearGradient id="rose" x1="120" x2="120" y1="19" y2="122" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e6b18e"/>
+      <stop offset="1" stop-color="#a35c4e"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#d9b07e" stroke-width="1.45" stroke-linejoin="round">
+    <path d="M117 121C85 143 47 142 25 127c23-16 53-21 92-6Zm6 0c32 22 70 21 92 6-23-16-53-21-92-6Z" fill="#6c7850"/>
+    <path d="M119 114C78 129 32 108 14 72c35-7 68 6 105 42Zm2 0c41 15 87-6 105-42-35-7-68 6-105 42Z" fill="#a76057"/>
+    <path d="M120 115C80 107 62 80 56 42c31 8 55 29 64 73Zm0 0c40-8 58-35 64-73-31 8-55 29-64 73Z" fill="url(#rose)"/>
+    <path d="M120 112C92 89 94 55 120 19c26 36 28 70 0 93Z" fill="url(#rose)"/>
+    <path d="M120 124c-29-1-52-14-64-37 26-1 50 12 64 37Zm0 0c29-1 52-14 64-37-26-1-50 12-64 37Z" fill="#c08370"/>
+    <path d="M120 124c-17-13-19-32 0-53 19 21 17 40 0 53Z" fill="#e1aa89"/>
+  </g>
+  <path d="M120 30v30m-41-1 22 27m60-27-22 27m-68 10 36 19m62-19-36 19m-89 14 48-3m103 3-48-3"
+    stroke="#f0ca9b" stroke-width="1.1" stroke-linecap="round" opacity=".78"/>
+  <path d="M120 4l4 6-4 6-4-6Z" fill="#d8b375"/>
+</svg>
