@@ -468,6 +468,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#development-and-testing-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development and testing method
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1033,6 +1044,15 @@
 <p>The public portal is server-rendered using FastAPI and Jinja. PostgreSQL serves the Compose deployment and SQLite serves the standalone launcher. Alembic controls schema changes. Redis supplies the optional catalogue cache and quota enforcement. The three data endpoints under <code>/api/v1</code> cover the scheme list, a scheme detail and a PIN lookup. The OpenAPI document describes security headers, parameters and response formats.</p>
 <p>Developer sessions and API keys are stored as hashes. Standard access logs omit query values, credentials and request bodies. Successful database backups contain account and usage information and require private storage. The responsive portal includes a keyboard-operated mobile menu and supports the system reduced-motion preference.</p>
 <p>The local datasets consist of dated scheme snapshots and selected postal data. The historical Department of Posts file provides an archive of 19,252 distinct PINs in the separately imported configuration. A current monthly import, a volunteer usability study and production deployment remain outside the verified local delivery. <a href="../DATA_SOURCES/">Data source register</a> · <a href="../evaluation/">Evaluation evidence</a></p>
+<h2 id="development-and-testing-method">Development and testing method</h2>
+<p>BharatOS used incremental development to deliver independently testable capabilities.
+Iterative improvements then refined the search interface, API and import diagnostics.
+The requirements-to-test links apply the V-model idea of matching specification and
+verification without requiring the project to follow the V-model as a whole.</p>
+<p>Unit and route tests verify validation, error contracts and filtering. Browser tests
+exercise full public and developer workflows. PostgreSQL, Redis and Compose tests cover
+integration, including database recovery. The test matrix identifies reproducible evidence
+for each required behavior. <a href="../REQUIREMENTS_TESTS/">Requirements and tests</a></p>
 
 
 
@@ -1053,7 +1073,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 12:56:11 UTC">December 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 14:59:51 UTC">December 3, 2026</span>
   </span>
 
     
