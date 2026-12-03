@@ -1503,34 +1503,28 @@
 </tr>
 <tr>
 <td>Administrator</td>
-<td>Operates the platform.</td>
-<td>Manage sources, trigger ingestion, monitor freshness and review abuse.</td>
+<td>Uses the token-protected monitoring surface.</td>
+<td>Inspect runs, freshness and API usage; run official source-page checks.</td>
 </tr>
 <tr>
-<td>Government Data Source</td>
-<td>An external system supplying permitted records.</td>
-<td>Provides datasets or API responses to ingestion.</td>
+<td>Data Operator</td>
+<td>Supplies trusted input and operates the local stack.</td>
+<td>Approve files, run imports, and manage optional scheduled jobs.</td>
 </tr>
 <tr>
-<td>Scheduler</td>
-<td>An external time-based trigger.</td>
-<td>Starts scheduled ingestion runs.</td>
+<td>Official Source</td>
+<td>Publishes records and responds to page checks.</td>
+<td>Supplies source material or a reachability result.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="use-case-diagram">Use Case Diagram</h3>
 <p><img alt="BharatOS use case diagram" src="../diagrams/rendered/use-case.svg" /></p>
-<p>The diagram answers “who can ask BharatOS to do what?” The large rectangle is the system boundary. Actors remain outside it. The internal use cases are grouped into citizen discovery, developer platform and data operations.</p>
-<p>Relationship justification:</p>
-<ul>
-<li><code>Registered Developer --|&gt; Public User</code> is actor generalization: a registered developer may also use public discovery features, whether or not signed in.</li>
-<li>“View scheme details” <strong>includes</strong> “Review source and freshness” because every detail response must show provenance.</li>
-<li>“Manage API keys” <strong>includes</strong> session authentication because each key operation checks the developer's session. Registering or signing in is a separate use case; a valid existing session avoids signing in again.</li>
-<li>In the <strong>target design</strong>, “Call versioned API” includes key validation, rate-limit enforcement and provenance. The current implementation enforces rate limits only when Redis is configured; the in-memory demonstration mode does not provide rate limiting.</li>
-<li>“Test an endpoint” <strong>includes</strong> “Call versioned API” because the playground uses the same public contract.</li>
-<li>Ingestion <strong>includes</strong> normalization and deduplication as distinct mandatory steps in the target pipeline.</li>
-<li>No <code>extend</code> relationship is used merely to decorate the diagram. Optional exceptional paths are clearer in the activity and sequence diagrams.</li>
-</ul>
+<p>The diagram shows who uses BharatOS and for which goals. The system boundary encloses
+use cases. Generalization from Registered Developer to Public User indicates that a
+developer can use the same public discovery tools. The protected request includes key
+validation. Importing an approved snapshot includes validation and normalization.
+Quota handling and failure branches are shown in the sequence and activity diagrams.</p>
 <h3 id="major-use-cases-to-explain-verbally">Major use cases to explain verbally</h3>
 <ul>
 <li><strong>Search and filter schemes:</strong> anonymous query over canonical metadata.</li>
@@ -1543,21 +1537,26 @@
 <h2 id="part-3-other-uml-diagrams">Part 3: Other UML diagrams</h2>
 <h3 id="class-diagram">Class Diagram</h3>
 <p><img alt="BharatOS class diagram" src="../diagrams/rendered/class.svg" /></p>
-<p>This is the static/domain view. <code>NormalizedRecord</code> captures fields shared by data exposed through the platform. <code>Scheme</code> and <code>Location</code> inherit from it. <code>SourceMetadata</code> is composed into each normalized record because provenance must travel with the record. A scheme owns one or more <code>EligibilityRule</code> objects. A <code>DeveloperAccount</code> owns zero or more <code>ApiKey</code> objects, and keys authorize request logs. <code>DataSourceAdapter</code> is an interface implemented by API/file adapters.</p>
-<p>Key multiplicities:</p>
-<ul>
-<li>One developer account owns <code>0..*</code> keys; a new account may have none, while active developers may rotate several.</li>
-<li>One key can authorize <code>0..*</code> requests; each logged protected request refers to one key.</li>
-<li>One dataset contains <code>0..*</code> normalized records; an empty new dataset is valid before its first successful run.</li>
-<li>One data source publishes <code>1..*</code> datasets and produces <code>0..*</code> ingestion runs.</li>
-<li>One scheme composes <code>1..*</code> eligibility rules; deleting the scheme removes those scheme-specific rules.</li>
-</ul>
+<p>The class diagram separates civic records from developer access records. A
+<code>DeveloperAccount</code> can own zero or more sessions and keys. Each logged protected request
+refers to one API key. A <code>StoredRecord</code> carries a serialized scheme or location payload
+instead of being a superclass of those Pydantic models. A scheme and a location each
+contain source metadata. A location may list multiple postal offices. The abstract
+<code>DataSourceAdapter</code> supplies normalized records and declares dataset import policy.</p>
 <h3 id="sequence-diagram">Sequence Diagram</h3>
 <p><img alt="BharatOS sequence diagram" src="../diagrams/rendered/sequence.svg" /></p>
-<p>This is the <strong>target</strong> runtime/time-ordered view for a protected API request. The gateway validates the key and checks quota before using a cache or the data service. The <code>alt</code> fragments show invalid-key, rate-limit, cache-hit and cache-miss paths. In the current database mode, key validation and the cache revision check still query the database on a cache hit; the cache avoids loading the full scheme catalogue, not every database access. PIN lookups use the database directly. Redis and limits are optional in local development.</p>
+<p>The sequence shows one unpaged scheme-list request in database mode. The route
+validates an active key, applies the per-key quota when Redis is configured, then asks
+for the catalogue. A cache hit avoids loading the full catalogue. The key lookup and
+dataset revision check still use the database. An invalid key receives HTTP 401 and
+does not appear in per-key usage. PIN lookups read the database directly.</p>
 <h3 id="activity-diagram">Activity Diagram</h3>
 <p><img alt="BharatOS activity diagram" src="../diagrams/rendered/activity.svg" /></p>
-<p>This is the <strong>target</strong> control-flow view of ingestion. It has paths for collection, validation, quarantine, deduplication and publication. Today a failed batch publishes zero records. The last good data remains available with <code>review_due</code> status. Each failed run records a diagnostic code and the first offending record or CSV line when known. Keep the original snapshot for investigation. After correcting the adapter or obtaining a corrected snapshot, repeat the import. Configurable thresholds and selective release of quarantined records remain planned.</p>
+<p>The activity diagram shows batch validation, normalization, grouping, and the
+update of records, indexes and dataset revisions. A failed batch publishes zero new
+records. Existing affected records remain available with review status, and the system
+records a safe diagnostic for the import. After correcting the input or adapter, repeat
+the import to verify recovery.</p>
 <h3 id="component-diagram">Component Diagram</h3>
 <p><img alt="BharatOS component diagram" src="../diagrams/rendered/component.svg" /></p>
 <p>This is the high-level architecture view. Browser experiences depend on the API gateway. The gateway delegates identity, canonical data access, cache/rate limits and logging. Ingestion is separate from live request serving, so a failed source refresh does not directly break the API. PostgreSQL owns durable normalized data, while Redis owns disposable cache and rate-limit state.</p>
@@ -1791,7 +1790,7 @@
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 14:56:30 UTC">December 3, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 3, 2026 15:05:25 UTC">December 3, 2026</span>
   </span>
 
     
