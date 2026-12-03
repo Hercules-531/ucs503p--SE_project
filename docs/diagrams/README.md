@@ -1,5 +1,7 @@
 # BharatOS UML diagrams
 
+See also the [context and Level 1 data flow diagrams](DFD.md) for the movement of data between external actors, processes and stores.
+
 This folder contains the editable PlantUML source and the verified SVG/PNG renders for the complete planned BharatOS system.
 
 | Diagram | Why it is included |

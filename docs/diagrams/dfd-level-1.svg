@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="797" viewBox="0 0 1410 797" role="img" aria-labelledby="title description">
+  <title id="title">BharatOS Level 1 data flow diagram</title>
+  <desc id="description">Citizen discovery, developer access, ingestion and monitoring processes exchange data with four stores.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#334155"/></marker></defs>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #15243a; }
+    .title { font-size: 27px; font-weight: bold; }
+    .note { font-size: 15px; fill: #334155; }
+    .node { font-size: 17px; font-weight: bold; }
+    .label { font-size: 15px; }
+    .entity { fill: #f8fafc; stroke: #475569; stroke-width: 1.5; }
+    .process { fill: #eaf2fb; stroke: #295781; stroke-width: 2; }
+    .store { fill: #f6faf5; }
+    .rule { fill: none; stroke: #64748b; stroke-width: 1.2; }
+    .flow { stroke: #334155; stroke-width: 1.4; marker-end: url(#arrow); }
+  </style>
+  <rect width="1410" height="797" fill="#ffffff"/>
+  <text x="30" y="43" class="title">BharatOS data flow · Level 1</text>
+  <text x="30" y="70" class="note">The numbered processes exchange data with external entities and internal stores.</text>
+  <rect class="entity" x="29" y="124" width="207" height="60"/><text x="132.5" y="160" class="node" text-anchor="middle">E1  Citizen</text>
+  <rect class="process" x="564" y="114" width="258" height="106" rx="14"/><text x="693" y="173" class="node" text-anchor="middle">1.0  Serve public discovery</text>
+  <line class="flow" x1="238" x2="562" y1="145" y2="145"/><text x="400" y="139" class="label" text-anchor="middle">Filters, scheme identifiers and PIN</text>
+  <line class="flow" x1="562" x2="238" y1="174" y2="174"/><text x="400" y="168" class="label" text-anchor="middle">Schemes, comparisons, offices and sources</text>
+  <rect class="store" x="1054" y="141" width="329" height="33"/><path class="rule" d="M1054 141 H1383 M1054 174 H1383 M1102 141 V174"/><text x="1078" y="163" class="label" text-anchor="middle">D1</text><text x="1112" y="163" class="label">Catalogue and provenance</text>
+  <line class="flow" x1="1052" x2="824" y1="158" y2="158"/><text x="938" y="152" class="label" text-anchor="middle">Scheme and office records</text>
+  <rect class="entity" x="29" y="246" width="207" height="60"/><text x="132.5" y="282" class="node" text-anchor="middle">E2  Developer</text>
+  <rect class="process" x="564" y="236" width="258" height="151" rx="14"/><text x="693" y="317.5" class="node" text-anchor="middle">2.0  Manage access and serve API</text>
+  <line class="flow" x1="238" x2="562" y1="267" y2="267"/><text x="400" y="261" class="label" text-anchor="middle">Credentials, key actions and data requests</text>
+  <line class="flow" x1="562" x2="238" y1="296" y2="296"/><text x="400" y="290" class="label" text-anchor="middle">Session and key results, data, errors and usage</text>
+  <rect class="store" x="1054" y="240" width="329" height="33"/><path class="rule" d="M1054 240 H1383 M1054 273 H1383 M1102 240 V273"/><text x="1078" y="262" class="label" text-anchor="middle">D1</text><text x="1112" y="262" class="label">Catalogue and provenance</text>
+  <line class="flow" x1="1052" x2="824" y1="257" y2="257"/><text x="938" y="251" class="label" text-anchor="middle">Canonical data</text>
+  <rect class="store" x="1054" y="276" width="329" height="33"/><path class="rule" d="M1054 276 H1383 M1054 309 H1383 M1102 276 V309"/><text x="1078" y="298" class="label" text-anchor="middle">D2</text><text x="1112" y="298" class="label">Accounts, sessions and keys</text>
+  <line class="flow" x1="824" x2="1052" y1="291" y2="291"/><text x="938" y="285" class="label" text-anchor="middle">Credential state and updates</text>
+  <line class="flow" x1="1052" x2="824" y1="301" y2="301"/>
+  <rect class="store" x="1054" y="312" width="329" height="33"/><path class="rule" d="M1054 312 H1383 M1054 345 H1383 M1102 312 V345"/><text x="1078" y="334" class="label" text-anchor="middle">D3</text><text x="1112" y="334" class="label">Operational records</text>
+  <line class="flow" x1="824" x2="1052" y1="327" y2="327"/><text x="938" y="321" class="label" text-anchor="middle">Request and usage records</text>
+  <line class="flow" x1="1052" x2="824" y1="337" y2="337"/>
+  <rect class="store" x="1054" y="348" width="329" height="33"/><path class="rule" d="M1054 348 H1383 M1054 381 H1383 M1102 348 V381"/><text x="1078" y="370" class="label" text-anchor="middle">D4</text><text x="1112" y="370" class="label">Redis cache and counters</text>
+  <line class="flow" x1="824" x2="1052" y1="363" y2="363"/><text x="938" y="357" class="label" text-anchor="middle">Cache, quotas and counters</text>
+  <line class="flow" x1="1052" x2="824" y1="373" y2="373"/>
+  <rect class="entity" x="29" y="424" width="207" height="60"/><text x="132.5" y="460" class="node" text-anchor="middle">E4  Official source</text>
+  <rect class="process" x="564" y="414" width="258" height="106" rx="14"/><text x="693" y="473" class="node" text-anchor="middle">3.0  Normalize and import</text>
+  <line class="flow" x1="238" x2="562" y1="445" y2="445"/><text x="400" y="439" class="label" text-anchor="middle">Approved published snapshots</text>
+  <rect class="store" x="1054" y="431" width="329" height="33"/><path class="rule" d="M1054 431 H1383 M1054 464 H1383 M1102 431 V464"/><text x="1078" y="453" class="label" text-anchor="middle">D1</text><text x="1112" y="453" class="label">Catalogue and provenance</text>
+  <line class="flow" x1="824" x2="1052" y1="448" y2="448"/><text x="938" y="442" class="label" text-anchor="middle">Normalized records and sources</text>
+  <rect class="store" x="1054" y="471" width="329" height="33"/><path class="rule" d="M1054 471 H1383 M1054 504 H1383 M1102 471 V504"/><text x="1078" y="493" class="label" text-anchor="middle">D3</text><text x="1112" y="493" class="label">Operational records</text>
+  <line class="flow" x1="824" x2="1052" y1="486" y2="486"/><text x="938" y="480" class="label" text-anchor="middle">Import runs and checkpoints</text>
+  <line class="flow" x1="1052" x2="824" y1="496" y2="496"/>
+  <rect class="entity" x="29" y="574" width="207" height="60"/><text x="132.5" y="610" class="node" text-anchor="middle">E3  Administrator</text>
+  <rect class="process" x="564" y="564" width="258" height="166" rx="14"/><text x="693" y="653" class="node" text-anchor="middle">4.0  Monitor operations</text>
+  <line class="flow" x1="238" x2="562" y1="595" y2="595"/><text x="400" y="589" class="label" text-anchor="middle">Admin token and monitoring requests</text>
+  <line class="flow" x1="562" x2="238" y1="624" y2="624"/><text x="400" y="618" class="label" text-anchor="middle">Freshness, runs, usage and source checks</text>
+  <rect class="store" x="1054" y="572" width="329" height="33"/><path class="rule" d="M1054 572 H1383 M1054 605 H1383 M1102 572 V605"/><text x="1078" y="594" class="label" text-anchor="middle">D1</text><text x="1112" y="594" class="label">Catalogue and provenance</text>
+  <line class="flow" x1="1052" x2="824" y1="589" y2="589"/><text x="938" y="583" class="label" text-anchor="middle">Dataset and freshness data</text>
+  <rect class="store" x="1054" y="612" width="329" height="33"/><path class="rule" d="M1054 612 H1383 M1054 645 H1383 M1102 612 V645"/><text x="1078" y="634" class="label" text-anchor="middle">D3</text><text x="1112" y="634" class="label">Operational records</text>
+  <line class="flow" x1="824" x2="1052" y1="627" y2="627"/><text x="938" y="621" class="label" text-anchor="middle">Usage, import and check records</text>
+  <line class="flow" x1="1052" x2="824" y1="637" y2="637"/>
+  <rect class="store" x="1054" y="652" width="329" height="33"/><path class="rule" d="M1054 652 H1383 M1054 685 H1383 M1102 652 V685"/><text x="1078" y="674" class="label" text-anchor="middle">D4</text><text x="1112" y="674" class="label">Redis cache and counters</text>
+  <line class="flow" x1="1052" x2="824" y1="669" y2="669"/><text x="938" y="663" class="label" text-anchor="middle">Cache counters</text>
+  <rect class="entity" x="29" y="653" width="207" height="60"/><text x="132.5" y="689" class="node" text-anchor="middle">E4  Official source</text>
+  <line class="flow" x1="562" x2="238" y1="676" y2="676"/><text x="400" y="670" class="label" text-anchor="middle">Source-page HEAD checks</text>
+  <line class="flow" x1="238" x2="562" y1="706" y2="706"/><text x="400" y="700" class="label" text-anchor="middle">Source-page status</text>
+  <text x="30" y="768" class="note">Repeated identifiers represent the same entity or store. D4 is used when Redis is configured.</text>
+</svg>

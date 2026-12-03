@@ -2,6 +2,9 @@
 
 ## Part 1: Simple overall explanation
 
+For exam revision, see the [software engineering viva guide](SOFTWARE_ENGINEERING_VIVA.md),
+the [current SRS](SRS_CURRENT.md), and the [data flow diagrams](diagrams/DFD.md).
+
 ### 60-second project explanation
 
 BharatOS is a student-built portal and API for Indian public schemes and civic data. Government information is spread across portals with different formats and access methods. Citizens can search source-linked scheme snapshots without creating a profile. Developers can use versioned endpoints; in database mode they can register, create and revoke keys, and view usage. The project now also includes database-backed imports, optional Redis caching and limits, and administrator monitoring. When available, detail pages show the last administrator-run check of the exact source page, including its time; that check does not prove the data is current. The available records are still limited snapshots, not a complete live government feed. The diagrams describe the intended full system, while the table below distinguishes implemented and planned features.
